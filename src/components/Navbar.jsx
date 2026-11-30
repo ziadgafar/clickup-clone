@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { supabase, q } from "../supabase";
 import Avatar from "./Avatar";
+import ProjectIcon from "./ProjectIcon";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 
@@ -126,7 +127,7 @@ export default function Navbar() {
                       }`
                     }
                   >
-                    <Avatar name={p.name} className="w-6 h-6 text-[0.625rem] rounded-md!" />
+                    <ProjectIcon name={p.name} className="w-6 h-6 text-[0.625rem]" />
                     <span className="truncate">{p.name}</span>
                   </NavLink>
                 ))}
