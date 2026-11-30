@@ -9,16 +9,13 @@ const tile = "rounded-xl p-3 bg-white dark:bg-neutral-800 border border-neutral-
 const heading = "text-sm font-semibold text-black dark:text-white mb-4";
 const fmt = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-// What I learned: skills summary across tasks, filterable by project and by me.
-export default function Skills() {
+// Overview tab of the project page: skills summary across tasks (projectId unset = all projects), mine or everyone's.
+export default function Skills({ projectId }) {
   const { user } = useAuth();
-  const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState(null);
-  const [projectId, setProjectId] = useState("");
   const [mine, setMine] = useState(true);
 
   useEffect(() => {
-    q(supabase.from("projects").select("id, name").order("name")).then(setProjects).catch(() => {});
     q(supabase.from("tasks").select("id, title, skills, learned, created_at, project_id, assigned_to"))
       .then(setTasks)
       .catch(() => setTasks([]));
@@ -40,24 +37,11 @@ export default function Skills() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-black dark:text-white">What I learned</h1>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Add skills to tasks in the task form or through Claude.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+          What I learned. Add skills to tasks in the task form or through Claude.
+        </p>
         <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-            className="h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 dark:text-white text-sm"
-          >
-            <option value="">All projects</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
           <div className="flex h-10 p-1 rounded-lg border border-neutral-200 dark:border-neutral-700 text-sm">
             {[["Mine", true], ["Everyone", false]].map(([label, v]) => (
               <button

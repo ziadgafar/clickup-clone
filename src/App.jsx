@@ -6,7 +6,6 @@ import Register from "./pages/Register";
 import Tasks from "./pages/Tasks";
 import Users from "./pages/Users";
 import ConnectClaude from "./pages/ConnectClaude";
-import Skills from "./pages/Skills";
 import Layout from "./components/Layout";
 import Landing from "./pages/Landing";
 
@@ -67,14 +66,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/skills"
-              element={
-                <ProtectedRoute>
-                  <Skills />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/skills" element={<Navigate to="/projects?view=overview" />} />
             <Route
               path="/connect"
               element={

@@ -1,4 +1,6 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
+import { supabase, q } from "../supabase";
 import Avatar from "./Avatar";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -10,7 +12,6 @@ const Icon = ({ d }) => (
 );
 const ICONS = {
   tasks: "M9 4.5h10.5M9 12h10.5M9 19.5h10.5M4.5 4.5h.01M4.5 12h.01M4.5 19.5h.01",
-  skills: "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9L12 3z",
   team: "M15 19.1a9.4 9.4 0 0 0 3.8.8 9 9 0 0 0 2.2-.3 3 3 0 0 0-5.5-1.6M15 19.1v0a6 6 0 0 0-12 0M12 6.4a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0zm8.3 2.2a2.6 2.6 0 1 1-5.3 0 2.6 2.6 0 0 1 5.3 0z",
   connect: "M13.2 8.8a4.5 4.5 0 0 1 1.2 7.2l-4.5 4.5a4.5 4.5 0 0 1-6.4-6.4l1.8-1.8m13.4-.6 1.8-1.8a4.5 4.5 0 0 0-6.4-6.4l-4.5 4.5a4.5 4.5 0 0 0 1.2 7.2",
   sun: "M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z",
@@ -48,6 +49,17 @@ function ThemeButton() {
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { id } = useParams();
+  const [projects, setProjects] = useState([]);
+  const [team, setTeam] = useState([]);
+
+  useEffect(() => {
+    if (!user?.approved) return;
+    q(supabase.from("projects").select("id, name").order("name")).then(setProjects).catch(() => {});
+    q(supabase.from("profiles").select("id, name, profile_picture").eq("approved", true).order("name"))
+      .then(setTeam)
+      .catch(() => {});
+  }, [user?.approved, id]);
 
   // Logged out (login/register pages): slim top bar.
   if (!user)
@@ -90,13 +102,62 @@ export default function Navbar() {
             Main menu
           </p>
           <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-            <NavLink to="/projects" className={item}><Icon d={ICONS.tasks} />Tasks</NavLink>
-            <NavLink to="/skills" className={item}><Icon d={ICONS.skills} />Skills</NavLink>
+            <NavLink to="/projects" className={item}>
+              <Icon d={ICONS.tasks} />Projects
+              {projects.length > 0 && (
+                <span className="ml-auto px-1.5 rounded-md bg-accent text-black text-[11px] font-semibold">{projects.length}</span>
+              )}
+            </NavLink>
+            {/* Project tree (desktop only): rail on the left, elbow into each item, active one in lime. */}
+            {projects.length > 0 && (
+              <div className="hidden md:flex flex-col ml-5 pl-3 border-l border-neutral-300 dark:border-neutral-700 max-h-64 overflow-y-auto">
+                {projects.map((p) => (
+                  <NavLink
+                    key={p.id}
+                    to={`/projects/${p.id}`}
+                    className={({ isActive }) =>
+                      `relative py-1.5 pl-2 text-sm truncate rounded-lg before:absolute before:-left-3 before:top-1/2 before:w-2.5 before:border-t before:border-neutral-300 dark:before:border-neutral-700 ${
+                        isActive
+                          ? "text-lime-600 dark:text-accent font-semibold"
+                          : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
+                      }`
+                    }
+                  >
+                    {p.name}
+                  </NavLink>
+                ))}
+              </div>
+            )}
             {user.role === "admin" && (
               <NavLink to="/users" className={item}><Icon d={ICONS.team} />Team</NavLink>
             )}
             <NavLink to="/connect" className={item}><Icon d={ICONS.connect} />Connect Claude</NavLink>
           </nav>
+        </div>
+      )}
+
+      {user.approved && team.length > 0 && (
+        <div className="hidden md:flex flex-col gap-1 min-h-0">
+          <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+            Core team
+          </p>
+          <div className="flex flex-col overflow-y-auto">
+            {team.map((m) => (
+              <Link
+                key={m.id}
+                to={`/projects${id ? `/${id}` : ""}?assignee=${encodeURIComponent(m.name)}`}
+                title={`${m.name}'s tasks`}
+                className="flex items-center gap-3 px-3 py-1.5 rounded-xl text-sm text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-black dark:hover:text-white"
+              >
+                {m.profile_picture ? (
+                  <img src={m.profile_picture} className="w-6 h-6 rounded-full" alt="" />
+                ) : (
+                  <Avatar name={m.name} />
+                )}
+                <span className="truncate">{m.name}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       )}
 
