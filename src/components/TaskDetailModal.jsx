@@ -221,6 +221,21 @@ export default function TaskDetailModal({
                   ))}
                 </div>
               )}
+              {task.skills?.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1 mt-3 text-sm text-neutral-500">
+                  <b className="mr-1">Skills:</b>
+                  {task.skills.map((s) => (
+                    <span key={s} className="text-xs px-2 py-0.5 border border-neutral-300 dark:border-neutral-600 rounded-full">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {task.learned && (
+                <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400 whitespace-pre-wrap break-words">
+                  <b>Learned:</b> {task.learned}
+                </p>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-y-3">

@@ -61,3 +61,13 @@ lt.calls.length = 0;
 await call("list_tasks", { include_archived: true }, lt);
 assert.ok(!lt.calls.some(([, m, col]) => m === "eq" && col === "archived"));
 console.log("archive check ok");
+
+// skills_summary merges skills case-insensitively, counts tasks, collects learned notes
+const sk = await call("skills_summary", { project_id: 3 }, fakeDb({ tasks: [{ data: [
+  { id: 1, title: "A", skills: ["React", "SQL"], learned: "hooks" },
+  { id: 2, title: "B", skills: ["react "], learned: null },
+] }] }));
+const sum = JSON.parse(sk.result.content[0].text);
+assert.deepEqual(sum.skills[0], { skill: "React", tasks: ["A", "B"], count: 2 });
+assert.deepEqual(sum.learned, [{ task_id: 1, title: "A", learned: "hooks" }]);
+console.log("skills check ok");

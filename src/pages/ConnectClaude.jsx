@@ -7,7 +7,7 @@ function CopyBlock({ label, text }) {
     <div className="mb-5">
       <p className="text-xs font-bold uppercase tracking-wider text-neutral-500 mb-1">{label}</p>
       <div className="flex gap-2">
-        <code className="flex-1 block bg-neutral-100 dark:bg-neutral-900 dark:text-neutral-200 text-sm p-3 rounded-lg break-all">
+        <code className="flex-1 block bg-neutral-100 dark:bg-neutral-900 dark:text-neutral-200 text-sm p-3 rounded-lg break-all whitespace-pre-wrap max-h-64 overflow-auto">
           {text}
         </code>
         <button
@@ -27,6 +27,26 @@ function CopyBlock({ label, text }) {
 export default function ConnectClaude() {
   const [token, setToken] = useState(null);
   const url = `${window.location.origin}/api/mcp`;
+  const cli = `claude mcp add --transport http --scope user psd-tasks ${url} --header "Authorization: Bearer ${token}"`;
+  const json = (key, extra) =>
+    JSON.stringify(
+      { [key]: { "psd-tasks": { ...extra, url, headers: { Authorization: `Bearer ${token}` } } } },
+      null,
+      2,
+    );
+  const prompt = `Connect yourself to the PSD Task Manager MCP server so you can manage my tasks.
+
+- Transport: Streamable HTTP
+- URL: ${url}
+- Header: Authorization: Bearer ${token}
+
+If you are Claude Code, run:
+${cli}
+
+Otherwise add it to your MCP config, e.g.:
+${json("mcpServers", {})}
+
+Then call list_projects to confirm it works. When you create or finish a task for me, fill in its skills (what was used) and learned (what I learned) fields.`;
 
   const generate = async () => {
     if (!window.confirm("This replaces any token you made before. Continue?")) return;
@@ -77,14 +97,14 @@ export default function ConnectClaude() {
             <p className="text-sm text-amber-600 mb-5">
               Copy this now. It won't be shown again.
             </p>
-            <CopyBlock
-              label="Claude Code (terminal)"
-              text={`claude mcp add --transport http --scope user psd-tasks ${url} --header "Authorization: Bearer ${token}"`}
-            />
+            <CopyBlock label="Prompt for your AI agent (it sets itself up)" text={prompt} />
+            <CopyBlock label="Claude Code (terminal)" text={cli} />
             <CopyBlock
               label="Claude app / claude.ai: Settings → Connectors → Add custom connector → URL"
               text={`${url}?token=${token}`}
             />
+            <CopyBlock label="Cursor: ~/.cursor/mcp.json" text={json("mcpServers", {})} />
+            <CopyBlock label="VS Code: .vscode/mcp.json" text={json("servers", { type: "http" })} />
           </>
         )}
       </div>

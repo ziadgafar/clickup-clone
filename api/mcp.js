@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 const STATUSES = ["todo", "in_progress", "blocked", "review", "done"];
 const PRIORITIES = ["low", "medium", "high"];
 const TASK_COLS =
-  "id, project_id, title, description, status, priority, archived, created_at, assignee:profiles!tasks_assigned_to_fkey(name, email), tags(name)";
+  "id, project_id, title, description, status, priority, archived, skills, learned, created_at, assignee:profiles!tasks_assigned_to_fkey(name, email), tags(name)";
 
 const taskFields = {
   title: { type: "string" },
@@ -16,6 +16,12 @@ const taskFields = {
   priority: { type: "string", enum: PRIORITIES },
   assignee_email: { type: "string", description: "Team member email; see list_team" },
   tags: { type: "array", items: { type: "string" }, description: "Existing tag names; replaces current tags" },
+  skills: {
+    type: "array",
+    items: { type: "string" },
+    description: "Skills/tech used or practiced on this task, e.g. [\"React\", \"Supabase RLS\"]; replaces current skills",
+  },
+  learned: { type: "string", description: "What was learned doing this task (short notes)" },
 };
 
 const TOOLS = [
@@ -69,6 +75,18 @@ const TOOLS = [
       type: "object",
       properties: { task_id: { type: "integer" }, content: { type: "string" } },
       required: ["task_id", "content"],
+    },
+  },
+  {
+    name: "skills_summary",
+    description:
+      "Skills used and lessons learned across tasks, for summarizing what I learned on a project. Returns each skill with how many tasks used it, plus every task's learned note.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        project_id: { type: "integer", description: "Limit to one project" },
+        mine: { type: "boolean", description: "Only tasks assigned to me" },
+      },
     },
   },
   {
@@ -156,6 +174,8 @@ const handlers = {
           description: a.description ?? null,
           status: a.status ?? "todo",
           priority: a.priority ?? "medium",
+          skills: a.skills ?? [],
+          learned: a.learned ?? null,
           assigned_to: a.assignee_email ? await userIdByEmail(db, a.assignee_email) : null,
           created_by: userId,
         })
@@ -169,7 +189,7 @@ const handlers = {
   update_task: async (db, a) => {
     check(a);
     const patch = {};
-    for (const k of ["title", "description", "status", "priority", "archived"]) if (a[k] !== undefined) patch[k] = a[k];
+    for (const k of ["title", "description", "status", "priority", "archived", "skills", "learned"]) if (a[k] !== undefined) patch[k] = a[k];
     if (a.assignee_email !== undefined) patch.assigned_to = await userIdByEmail(db, a.assignee_email);
     if (Object.keys(patch).length) {
       const rows = await q(db.from("tasks").update(patch).eq("id", a.task_id).select("id"));
@@ -177,6 +197,26 @@ const handlers = {
     }
     if (a.tags) await setTags(db, a.task_id, a.tags);
     return taskById(db, a.task_id);
+  },
+
+  skills_summary: async (db, a, userId) => {
+    let query = db.from("tasks").select("id, title, status, skills, learned").order("id");
+    if (a.project_id) query = query.eq("project_id", a.project_id);
+    if (a.mine) query = query.eq("assigned_to", userId);
+    const tasks = await q(query);
+    const bySkill = {}; // case-insensitive merge, first spelling wins
+    for (const t of tasks)
+      for (const s of t.skills ?? []) {
+        const k = s.trim().toLowerCase();
+        if (!k) continue;
+        (bySkill[k] ??= { skill: s.trim(), tasks: [] }).tasks.push(t.title);
+      }
+    return {
+      skills: Object.values(bySkill)
+        .map((s) => ({ ...s, count: s.tasks.length }))
+        .sort((x, y) => y.count - x.count),
+      learned: tasks.filter((t) => t.learned).map((t) => ({ task_id: t.id, title: t.title, learned: t.learned })),
+    };
   },
 
   add_comment: (db, a, userId) =>
@@ -210,7 +250,7 @@ export async function rpc(msg, db, userId) {
         protocolVersion: msg.params?.protocolVersion ?? "2025-06-18",
         capabilities: { tools: {} },
         serverInfo: { name: "psd-task-manager", version: "1.0.0" },
-        instructions: "Task manager for the PSD team. Use list_projects/list_team first to find ids and emails.",
+        instructions: "Task manager for the PSD team. Use list_projects/list_team first to find ids and emails. When finishing a task, fill skills and learned; use skills_summary to recap what was learned on a project.",
       });
     case "ping":
       return reply({});
