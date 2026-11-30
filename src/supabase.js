@@ -65,3 +65,6 @@ export async function setTaskTags(taskId, tagIds) {
         .insert(tagIds.map((tag_id) => ({ task_id: taskId, tag_id }))),
     );
 }
+
+// "React, SQL ," -> ["React", "SQL"]
+export const toSkills = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
