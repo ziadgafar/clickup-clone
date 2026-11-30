@@ -50,7 +50,7 @@ export default function Clients() {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
+          className="px-4 py-2 bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
         >
           + New Client
         </button>
@@ -92,7 +92,7 @@ export default function Clients() {
                   </button>
                   <button
                     onClick={() => handleDelete(client.id)}
-                    className="flex-1 py-1.5 text-xs font-bold border border-red-200 rounded-lg hover:bg-red-50 text-red-500 transition-all cursor-pointer"
+                    className="flex-1 py-1.5 text-xs font-bold border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:text-red-500 hover:border-red-500/40 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
                   >
                     Delete
                   </button>

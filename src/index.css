@@ -4,10 +4,13 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-accent: #c6f432;
+  --color-accent: #2b7de9; /* Poseidon X trident blue */
 }
 
 :root {
+  /* The app is laid out for an 80% scale: 1rem = 12.8px instead of 16px.
+     Every Tailwind size is in rem, so this shrinks the whole UI like browser zoom 80%. */
+  font-size: 80%;
   font-family: 'Inter', sans-serif;
   background: #f5f5f5;
 }
@@ -15,6 +18,80 @@
   background: #0a0a0a;
   color-scheme: dark;
 }
+/* Every <select> in the app: a styled picker where the browser supports it
+   (appearance: base-select, Chromium 135+); elsewhere the native picker, drawn
+   dark through color-scheme. Rounded panel, blue text on the chosen option. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  select::picker-icon {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: auto;
+    border-right: 1.5px solid var(--color-neutral-400);
+    border-bottom: 1.5px solid var(--color-neutral-400);
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 0.15s;
+  }
+  select:open::picker-icon {
+    transform: translateY(25%) rotate(-135deg);
+  }
+  ::picker(select) {
+    margin-top: 0.25rem;
+    padding: 0.25rem;
+    max-height: 18rem;
+    border: 1px solid var(--color-neutral-200);
+    border-radius: 0.75rem;
+    background: white;
+    box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.25);
+  }
+  .dark ::picker(select) {
+    border-color: var(--color-neutral-800);
+    background: var(--color-neutral-900);
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-neutral-600);
+    cursor: pointer;
+  }
+  .dark select option {
+    color: var(--color-neutral-300);
+  }
+  select option:hover,
+  select option:focus-visible {
+    outline: none;
+    background: var(--color-neutral-100);
+    color: black;
+  }
+  .dark select option:hover,
+  .dark select option:focus-visible {
+    background: var(--color-neutral-800);
+    color: white;
+  }
+  select option:checked {
+    font-weight: 600;
+    color: var(--color-accent);
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+
 /* Loading state set by src/supabase.js */
 button[data-busy] {
   opacity: 0.7;

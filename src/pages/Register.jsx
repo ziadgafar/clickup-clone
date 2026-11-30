@@ -80,7 +80,7 @@ export default function Register() {
             </select>
             <button
               type="submit"
-              className="py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all"
+              className="py-3 bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all"
             >
               Sign Up
             </button>

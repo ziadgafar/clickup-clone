@@ -32,7 +32,7 @@ function TaskCard({ task, onClick }) {
             <span
               key={tag.id}
               style={{ background: pillColor(tag.name) }}
-              className="text-[11px] font-medium px-2 py-0.5 text-neutral-900 rounded-md"
+              className="text-[0.6875rem] font-medium px-2 py-0.5 text-neutral-900 rounded-md"
             >
               {tag.name}
             </span>

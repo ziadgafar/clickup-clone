@@ -172,7 +172,7 @@ export default function TaskDetailModal({
             {!isEditing && (
               <button
                 onClick={handleDelete}
-                className="px-2 py-1 text-xs font-bold border border-red-200 dark:border-red-900 rounded-lg hover:bg-red-50 dark:hover:bg-red-950 text-red-500 transition-all cursor-pointer"
+                className="px-2 py-1 text-xs font-bold border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:text-red-500 hover:border-red-500/40 hover:bg-red-500/10 rounded-lg transition-all cursor-pointer"
               >
                 Delete
               </button>
@@ -354,7 +354,7 @@ export default function TaskDetailModal({
                 </button>
                 <button
                   onClick={handleSave}
-                  className="flex-1 py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
+                  className="flex-1 py-3 bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
                 >
                   Save Changes
                 </button>
@@ -414,7 +414,7 @@ export default function TaskDetailModal({
               />
               <button
                 onClick={handleAddComment}
-                className="px-4 py-2 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer text-sm"
+                className="px-4 py-2 bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer text-sm"
               >
                 Post
               </button>

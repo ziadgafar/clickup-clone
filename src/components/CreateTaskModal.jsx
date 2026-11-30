@@ -202,7 +202,7 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
+              className="flex-1 py-3 bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
             >
               Create Task
             </button>

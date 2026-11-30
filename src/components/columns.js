@@ -13,7 +13,7 @@ export const COLUMN_DOTS = {
   in_progress: "bg-blue-400",
   blocked: "bg-red-400",
   review: "bg-yellow-400",
-  done: "bg-accent",
+  done: "bg-green-400",
 };
 
 // Pastel pill per tag/skill name, stable across renders (same name, same colour).

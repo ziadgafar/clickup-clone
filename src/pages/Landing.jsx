@@ -85,7 +85,7 @@ function Card({ task, delay }) {
     >
       <p className="text-sm font-medium leading-snug text-black dark:text-neutral-100 mb-2">{task.title}</p>
       <div className="flex items-center gap-1">
-        <span style={{ background: pillColor(task.tag) }} className="min-w-0 truncate text-[10px] font-medium px-1.5 py-0.5 text-neutral-900 rounded-md">{task.tag}</span>
+        <span style={{ background: pillColor(task.tag) }} className="min-w-0 truncate text-[0.625rem] font-medium px-1.5 py-0.5 text-neutral-900 rounded-md">{task.tag}</span>
         <span className="ml-auto shrink-0"><Avatar name={task.who} /></span>
       </div>
     </div>

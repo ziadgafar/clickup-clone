@@ -47,7 +47,7 @@ export default function Skills({ projectId }) {
               <button
                 key={label}
                 onClick={() => setMine(v)}
-                className={`px-3 rounded-md cursor-pointer ${mine === v ? "bg-accent text-black font-semibold" : "text-neutral-500 hover:text-black dark:hover:text-white"}`}
+                className={`px-3 rounded-md cursor-pointer ${mine === v ? "bg-accent text-white font-semibold" : "text-neutral-500 hover:text-black dark:hover:text-white"}`}
               >
                 {label}
               </button>

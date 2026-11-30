@@ -11,7 +11,7 @@ const Icon = ({ d }) => (
   </svg>
 );
 const ICONS = {
-  tasks: "M9 4.5h10.5M9 12h10.5M9 19.5h10.5M4.5 4.5h.01M4.5 12h.01M4.5 19.5h.01",
+  folder: "M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z",
   team: "M15 19.1a9.4 9.4 0 0 0 3.8.8 9 9 0 0 0 2.2-.3 3 3 0 0 0-5.5-1.6M15 19.1v0a6 6 0 0 0-12 0M12 6.4a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0zm8.3 2.2a2.6 2.6 0 1 1-5.3 0 2.6 2.6 0 0 1 5.3 0z",
   connect: "M13.2 8.8a4.5 4.5 0 0 1 1.2 7.2l-4.5 4.5a4.5 4.5 0 0 1-6.4-6.4l1.8-1.8m13.4-.6 1.8-1.8a4.5 4.5 0 0 0-6.4-6.4l-4.5 4.5a4.5 4.5 0 0 0 1.2 7.2",
   sun: "M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z",
@@ -71,7 +71,7 @@ export default function Navbar() {
           <Link to="/login" className="px-3 py-2 text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg">
             Login
           </Link>
-          <Link to="/register" className="px-3 py-2 text-sm font-bold bg-accent text-black rounded-lg hover:brightness-95">
+          <Link to="/register" className="px-3 py-2 text-sm font-bold bg-accent text-white rounded-lg hover:brightness-95">
             Sign Up
           </Link>
         </div>
@@ -98,32 +98,36 @@ export default function Navbar() {
 
       {user.approved && (
         <div className="flex flex-col gap-1">
-          <p className="hidden md:block px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          <p className="hidden md:block px-3 mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Main menu
           </p>
           <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
             <NavLink to="/projects" className={item}>
-              <Icon d={ICONS.tasks} />Projects
+              <Icon d={ICONS.folder} />Projects
               {projects.length > 0 && (
-                <span className="ml-auto px-1.5 rounded-md bg-accent text-black text-[11px] font-semibold">{projects.length}</span>
+                <span className="ml-auto min-w-6 px-2 rounded-full bg-accent text-white text-[0.6875rem] font-semibold text-center">{projects.length}</span>
               )}
             </NavLink>
-            {/* Project tree (desktop only): rail on the left, elbow into each item, active one in lime. */}
+            {/* Project tree (desktop only): each item draws its own rounded elbow off the rail,
+                and the rail continues below it unless it is the last; the active elbow turns blue. */}
             {projects.length > 0 && (
-              <div className="hidden md:flex flex-col ml-5 pl-3 border-l border-neutral-300 dark:border-neutral-700 max-h-64 overflow-y-auto">
+              <div className="hidden md:flex flex-col gap-1 ml-5 py-1 max-h-80 overflow-y-auto">
                 {projects.map((p) => (
                   <NavLink
                     key={p.id}
                     to={`/projects/${p.id}`}
                     className={({ isActive }) =>
-                      `relative py-1.5 pl-2 text-sm truncate rounded-lg before:absolute before:-left-3 before:top-1/2 before:w-2.5 before:border-t before:border-neutral-300 dark:before:border-neutral-700 ${
+                      `relative flex items-center gap-3 py-2 pl-6 pr-2 text-sm
+                       before:absolute before:left-0 before:top-0 before:h-1/2 before:w-4 before:border-l before:border-b before:rounded-bl-lg
+                       not-last:after:absolute not-last:after:left-0 not-last:after:top-1/2 not-last:after:-bottom-1 not-last:after:border-l not-last:after:border-neutral-300 dark:not-last:after:border-neutral-700 ${
                         isActive
-                          ? "text-lime-600 dark:text-accent font-semibold"
-                          : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
+                          ? "text-accent font-semibold before:border-accent"
+                          : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white before:border-neutral-300 dark:before:border-neutral-700"
                       }`
                     }
                   >
-                    {p.name}
+                    <Avatar name={p.name} className="w-6 h-6 text-[0.625rem] rounded-md!" />
+                    <span className="truncate">{p.name}</span>
                   </NavLink>
                 ))}
               </div>
@@ -138,7 +142,7 @@ export default function Navbar() {
 
       {user.approved && team.length > 0 && (
         <div className="hidden md:flex flex-col gap-1 min-h-0">
-          <p className="px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          <p className="px-3 mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Core team
           </p>
           <div className="flex flex-col overflow-y-auto">
