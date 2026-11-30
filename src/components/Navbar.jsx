@@ -74,6 +74,9 @@ export default function Navbar() {
           <NavLink to="/projects" className={tab}>
             Tasks
           </NavLink>
+          <NavLink to="/skills" className={tab}>
+            Skills
+          </NavLink>
           {user.role === "admin" && (
             <NavLink to="/users" className={tab}>
               Team

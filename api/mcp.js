@@ -3,6 +3,7 @@
 // Runs with the service role key, so every tool below scopes writes to the token's user itself.
 import { createClient } from "@supabase/supabase-js";
 import { createHash } from "node:crypto";
+import { summarizeSkills } from "../src/skills.js";
 
 const STATUSES = ["todo", "in_progress", "blocked", "review", "done"];
 const PRIORITIES = ["low", "medium", "high"];
@@ -80,7 +81,7 @@ const TOOLS = [
   {
     name: "skills_summary",
     description:
-      "Skills used and lessons learned across tasks, for summarizing what I learned on a project. Returns each skill with how many tasks used it, plus every task's learned note.",
+      "Skills used and lessons learned across tasks, for summarizing what I learned on a project. Returns skills ranked by how often they were used (most_used), by when first picked up (newest, with first/last used dates), and every learned note, newest first.",
     inputSchema: {
       type: "object",
       properties: {
@@ -200,23 +201,10 @@ const handlers = {
   },
 
   skills_summary: async (db, a, userId) => {
-    let query = db.from("tasks").select("id, title, status, skills, learned").order("id");
+    let query = db.from("tasks").select("id, title, skills, learned, created_at");
     if (a.project_id) query = query.eq("project_id", a.project_id);
     if (a.mine) query = query.eq("assigned_to", userId);
-    const tasks = await q(query);
-    const bySkill = {}; // case-insensitive merge, first spelling wins
-    for (const t of tasks)
-      for (const s of t.skills ?? []) {
-        const k = s.trim().toLowerCase();
-        if (!k) continue;
-        (bySkill[k] ??= { skill: s.trim(), tasks: [] }).tasks.push(t.title);
-      }
-    return {
-      skills: Object.values(bySkill)
-        .map((s) => ({ ...s, count: s.tasks.length }))
-        .sort((x, y) => y.count - x.count),
-      learned: tasks.filter((t) => t.learned).map((t) => ({ task_id: t.id, title: t.title, learned: t.learned })),
-    };
+    return summarizeSkills(await q(query));
   },
 
   add_comment: (db, a, userId) =>
