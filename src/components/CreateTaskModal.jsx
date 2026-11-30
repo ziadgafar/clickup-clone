@@ -15,7 +15,6 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
     assigned_to: "",
     tags: [],
     skills: "",
-    learned: "",
   });
 
   useEffect(() => {
@@ -49,7 +48,6 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
             ...fields,
             assigned_to: form.assigned_to || null,
             skills: toSkills(form.skills),
-            learned: form.learned || null,
             created_by: loggedInUser.id,
           })
           .select()
@@ -191,18 +189,6 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
               value={form.skills}
               onChange={handleChange}
               className="px-4 py-3 rounded-lg border border-neutral-200 dark:border-neutral-600 bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
-            />
-          </div>
-
-          <div className="flex flex-col">
-            <p className="text-neutral-400 text-xs pb-0.5">What I learned</p>
-            <textarea
-              name="learned"
-              placeholder="(optional)"
-              value={form.learned}
-              onChange={handleChange}
-              rows={2}
-              className="px-4 py-3 rounded-lg border border-neutral-200 dark:border-neutral-600 bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white resize-none"
             />
           </div>
 
