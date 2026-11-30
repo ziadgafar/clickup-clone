@@ -354,7 +354,7 @@ export default function TaskDetailModal({
                 </button>
                 <button
                   onClick={handleSave}
-                  className="flex-1 py-3 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 transition-all cursor-pointer"
+                  className="flex-1 py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
                 >
                   Save Changes
                 </button>
@@ -414,7 +414,7 @@ export default function TaskDetailModal({
               />
               <button
                 onClick={handleAddComment}
-                className="px-4 py-2 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 transition-all cursor-pointer text-sm"
+                className="px-4 py-2 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer text-sm"
               >
                 Post
               </button>

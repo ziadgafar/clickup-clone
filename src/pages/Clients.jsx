@@ -50,7 +50,7 @@ export default function Clients() {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all cursor-pointer"
+          className="px-4 py-2 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
         >
           + New Client
         </button>

@@ -81,7 +81,7 @@ Then call list_projects to confirm it works. When you create or finish a task fo
           <div className="flex gap-3">
             <button
               onClick={generate}
-              className="px-4 py-2 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 cursor-pointer"
+              className="px-4 py-2 bg-accent text-black font-bold rounded-lg hover:brightness-95 cursor-pointer"
             >
               Generate token
             </button>

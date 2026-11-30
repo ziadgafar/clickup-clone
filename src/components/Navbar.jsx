@@ -3,134 +3,117 @@ import Avatar from "./Avatar";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 
-const tab = ({ isActive }) =>
-  `flex-1 py-3 text-center text-sm border-b-2 transition-colors md:flex-none md:py-0 md:text-base md:border-0 ${
+const Icon = ({ d }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-5 shrink-0" aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+  </svg>
+);
+const ICONS = {
+  tasks: "M9 4.5h10.5M9 12h10.5M9 19.5h10.5M4.5 4.5h.01M4.5 12h.01M4.5 19.5h.01",
+  skills: "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9L12 3z",
+  team: "M15 19.1a9.4 9.4 0 0 0 3.8.8 9 9 0 0 0 2.2-.3 3 3 0 0 0-5.5-1.6M15 19.1v0a6 6 0 0 0-12 0M12 6.4a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0zm8.3 2.2a2.6 2.6 0 1 1-5.3 0 2.6 2.6 0 0 1 5.3 0z",
+  connect: "M13.2 8.8a4.5 4.5 0 0 1 1.2 7.2l-4.5 4.5a4.5 4.5 0 0 1-6.4-6.4l1.8-1.8m13.4-.6 1.8-1.8a4.5 4.5 0 0 0-6.4-6.4l-4.5 4.5a4.5 4.5 0 0 0 1.2 7.2",
+  sun: "M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z",
+  moon: "M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z",
+  logout: "M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9",
+};
+
+const item = ({ isActive }) =>
+  `flex items-center gap-3 shrink-0 px-3 py-2 rounded-xl text-sm transition-colors ${
     isActive
-      ? "border-black dark:border-white text-black dark:text-white font-semibold"
-      : "border-transparent text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
+      ? "bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white font-semibold"
+      : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900"
   }`;
 
-const SunIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    strokeWidth={1.5}
-    stroke="white"
-    className="size-5"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
-    />
-  </svg>
+const Logo = () => (
+  <Link to="/projects" className="flex items-center shrink-0">
+    {/* Navy wordmark is unreadable on dark bg, so render it white there */}
+    <img src="/logo.png" alt="Poseidon X" className="h-7 dark:brightness-0 dark:invert" />
+  </Link>
 );
 
-const MoonIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    strokeWidth="1.5"
-    stroke="black"
-    className="size-5"
-  >
-    <path
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"
-    />
-  </svg>
-);
+function ThemeButton() {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <button
+      onClick={toggleTheme}
+      title={theme === "light" ? "Dark mode" : "Light mode"}
+      className="p-2 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+    >
+      <Icon d={theme === "light" ? ICONS.moon : ICONS.sun} />
+    </button>
+  );
+}
 
 export default function Navbar() {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+
+  // Logged out (login/register pages): slim top bar.
+  if (!user)
+    return (
+      <nav className="flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-24 py-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950">
+        <Logo />
+        <div className="flex items-center gap-2">
+          <ThemeButton />
+          <Link to="/login" className="px-3 py-2 text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-lg">
+            Login
+          </Link>
+          <Link to="/register" className="px-3 py-2 text-sm font-bold bg-accent text-black rounded-lg hover:brightness-95">
+            Sign Up
+          </Link>
+        </div>
+      </nav>
+    );
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
 
+  // Mobile: top bar with a scrolling link strip. md+: fixed left sidebar.
   return (
-    <nav className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 sm:px-6 lg:px-24 py-4 border-b border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
-      <Link
-        to="/projects"
-        className="flex items-center shrink-0"
-      >
-        {/* Navy wordmark is unreadable on dark bg, so render it white there */}
-        <img
-          src="/logo.png"
-          alt="Poseidon X"
-          className="h-7 dark:brightness-0 dark:invert"
-        />
-      </Link>
+    <aside className="flex flex-col gap-3 p-3 bg-neutral-100 dark:bg-neutral-950 md:fixed md:inset-y-0 md:left-0 md:w-60 md:p-4 md:gap-6">
+      <div className="flex items-center justify-between md:px-2 md:pt-2">
+        <Logo />
+        <div className="md:hidden flex items-center gap-1">
+          <ThemeButton />
+          <button onClick={handleLogout} title="Logout" className="p-2 text-neutral-500 hover:text-red-500">
+            <Icon d={ICONS.logout} />
+          </button>
+        </div>
+      </div>
 
-      {user?.approved && (
-        // Mobile: full-bleed tab strip under the logo row. md+: inline links.
-        <div className="order-last basis-full grow -mx-4 sm:-mx-6 -mb-4 flex whitespace-nowrap border-t border-neutral-200 dark:border-neutral-700 md:order-0 md:basis-auto md:grow-0 md:m-0 md:gap-6 md:border-0">
-          <NavLink to="/projects" className={tab}>
-            Tasks
-          </NavLink>
-          <NavLink to="/skills" className={tab}>
-            Skills
-          </NavLink>
-          {user.role === "admin" && (
-            <NavLink to="/users" className={tab}>
-              Team
-            </NavLink>
-          )}
-          <NavLink to="/connect" className={tab}>
-            Connect Claude
-          </NavLink>
+      {user.approved && (
+        <div className="flex flex-col gap-1">
+          <p className="hidden md:block px-3 mb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+            Main menu
+          </p>
+          <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+            <NavLink to="/projects" className={item}><Icon d={ICONS.tasks} />Tasks</NavLink>
+            <NavLink to="/skills" className={item}><Icon d={ICONS.skills} />Skills</NavLink>
+            {user.role === "admin" && (
+              <NavLink to="/users" className={item}><Icon d={ICONS.team} />Team</NavLink>
+            )}
+            <NavLink to="/connect" className={item}><Icon d={ICONS.connect} />Connect Claude</NavLink>
+          </nav>
         </div>
       )}
 
-      {/* Right side */}
-      <div className="flex items-center gap-4">
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-full border border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-        >
-          {theme === "light" ? <MoonIcon /> : <SunIcon />}
-        </button>
-
-        {user ? (
-          <div className="flex items-center gap-3 pl-4 border-l border-neutral-200 dark:border-neutral-700">
-            {user.profile_picture ? (
-              <img src={user.profile_picture} className="w-8 h-8 rounded-full" alt="User" />
-            ) : (
-              <Avatar name={user.name} className="w-8 h-8 text-xs" />
-            )}
-            <span className="hidden sm:inline text-sm font-semibold dark:text-white">
-              {user.name}
-            </span>
-            <button
-              onClick={handleLogout}
-              className="text-xs font-bold text-neutral-500 hover:text-red-500 uppercase tracking-wider transition-colors"
-            >
-              Logout
-            </button>
-          </div>
+      <div className="hidden md:flex mt-auto items-center gap-3 p-2 rounded-xl">
+        {user.profile_picture ? (
+          <img src={user.profile_picture} className="w-9 h-9 rounded-full" alt="" />
         ) : (
-          <div className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="px-3 py-2 text-sm font-bold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-neutral-600 rounded-lg transition-all"
-            >
-              Login
-            </Link>
-            <Link
-              to="/register"
-              className="px-3 py-2 text-sm font-bold bg-black dark:bg-white text-white dark:text-black rounded-lg hover:bg-neutral-800  dark:hover:bg-neutral-400 shadow-sm transition-all"
-            >
-              Sign Up
-            </Link>
-          </div>
+          <Avatar name={user.name} className="w-9 h-9 text-xs" />
         )}
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold truncate text-black dark:text-white">{user.name}</p>
+          <button onClick={handleLogout} className="text-xs text-neutral-500 hover:text-red-500 capitalize">
+            {user.role} · Logout
+          </button>
+        </div>
+        <ThemeButton />
       </div>
-    </nav>
+    </aside>
   );
 }

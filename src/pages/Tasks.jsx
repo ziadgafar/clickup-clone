@@ -95,9 +95,9 @@ export default function Tasks() {
     new Date(t.created_at) >= since;
 
   const field =
-    "px-3 py-2 border border-neutral-200 dark:border-neutral-600 rounded-lg bg-white dark:bg-neutral-800 dark:text-white text-sm flex-1 sm:flex-none";
+    "px-3 py-2 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900 dark:text-white text-sm flex-1 sm:flex-none";
   const ghost =
-    "px-4 py-2 border border-neutral-200 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-bold rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-all cursor-pointer";
+    "px-4 py-2 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-200 font-semibold rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all cursor-pointer";
   const small =
     "text-xs font-bold text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer";
 
@@ -105,7 +105,8 @@ export default function Tasks() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div className="min-w-0">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl font-medium text-neutral-400 dark:text-neutral-500">Projects /</span>
             <select
               value={id || ""}
               onChange={(e) =>
@@ -113,7 +114,7 @@ export default function Tasks() {
               }
               aria-label="Project"
               style={{ fieldSizing: "content" }}
-              className="text-3xl font-black text-black dark:text-white bg-transparent cursor-pointer max-w-full"
+              className="text-2xl font-semibold text-black dark:text-white bg-transparent cursor-pointer max-w-full mr-2"
             >
               <option value="" className="text-base text-black">All projects</option>
               {projects.map((p) => (
@@ -141,7 +142,7 @@ export default function Tasks() {
           </button>
           <button
             onClick={() => setModal("task")}
-            className="px-4 py-2 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all cursor-pointer"
+            className="px-4 py-2 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
           >
             + Create Task
           </button>
@@ -194,7 +195,7 @@ export default function Tasks() {
       )}
 
       {showArchived && (
-        <div className="mt-8 bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm">
+        <div className="mt-8 bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6">
           <h3 className="text-sm font-black uppercase tracking-wider text-neutral-500 mb-4">
             Archived tasks
           </h3>

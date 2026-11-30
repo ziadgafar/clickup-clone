@@ -146,7 +146,7 @@ export default function CreateProjectModal({ onClose, onCreated }) {
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all cursor-pointer"
+              className="flex-1 py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
             >
               Create Project
             </button>

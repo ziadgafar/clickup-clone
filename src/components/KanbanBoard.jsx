@@ -5,7 +5,7 @@ import { useDraggable } from "@dnd-kit/react";
 import { useDroppable } from "@dnd-kit/react";
 import TaskDetailModal from "./TaskDetailModal";
 import Avatar from "./Avatar";
-import { COLUMNS, COLUMN_LABELS, COLUMN_COLORS, COLUMN_HEADER_COLORS } from "./columns";
+import { COLUMNS, COLUMN_LABELS, COLUMN_DOTS, pillColor } from "./columns";
 
 function TaskCard({ task, onClick }) {
   const { ref, isDragging } = useDraggable({ id: task.id });
@@ -14,7 +14,7 @@ function TaskCard({ task, onClick }) {
     <div
       ref={ref}
       onClick={onClick}
-      className="bg-white dark:bg-neutral-700 rounded-xl p-3 shadow-sm cursor-grab active:cursor-grabbing"
+      className="bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/60 rounded-xl p-3 cursor-grab active:cursor-grabbing hover:border-neutral-300 dark:hover:border-neutral-600 transition-colors"
       style={{ opacity: isDragging ? 0.5 : 1 }}
     >
       {task.project && (
@@ -22,16 +22,17 @@ function TaskCard({ task, onClick }) {
           {task.project}
         </p>
       )}
-      <p className="text-sm font-bold text-black dark:text-white mb-2">
+      <p className="text-sm font-medium leading-snug text-black dark:text-neutral-100 mb-3">
         {task.title}
       </p>
 
       {task.tags?.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-2">
+        <div className="flex flex-wrap gap-1.5 mb-3">
           {task.tags.map((tag) => (
             <span
               key={tag.id}
-              className="text-xs px-2 py-0.5 bg-neutral-100 dark:bg-neutral-600 text-neutral-600 dark:text-neutral-300 rounded-full"
+              style={{ background: pillColor(tag.name) }}
+              className="text-[11px] font-medium px-2 py-0.5 text-neutral-900 rounded-md"
             >
               {tag.name}
             </span>
@@ -42,8 +43,12 @@ function TaskCard({ task, onClick }) {
       <div className="flex items-center gap-2 mt-1">
         <span
           title={`Created ${new Date(task.created_at).toLocaleString()}`}
-          className="text-xs text-neutral-400"
+          className="flex items-center gap-1.5 text-xs text-neutral-400"
         >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
           {new Date(task.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
         </span>
         {task.assignee && (
@@ -67,20 +72,15 @@ function KanbanColumn({ column, tasks, onTaskClick }) {
   return (
     <div
       ref={ref}
-      className={`rounded-2xl border-2 ${COLUMN_COLORS[column]} p-4 bg-neutral-50/50 dark:bg-neutral-900/20 transition-colors`}
+      className="rounded-2xl p-3 bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200 dark:border-neutral-800 transition-colors"
     >
-      <div className="flex items-center justify-between mb-4">
-        <h3
-          className={`text-xs font-black uppercase tracking-widest ${COLUMN_HEADER_COLORS[column]}`}
-        >
-          {COLUMN_LABELS[column]}
-        </h3>
-        <span className="text-xs font-bold bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-500 px-2 py-0.5 rounded-full shadow-sm">
-          {tasks.length}
-        </span>
+      <div className="flex items-center gap-2 px-1 mb-3">
+        <span className={`w-2 h-2 rounded-full ${COLUMN_DOTS[column]}`} />
+        <h3 className="text-sm font-semibold text-black dark:text-white">{COLUMN_LABELS[column]}</h3>
+        <span className="text-sm text-neutral-400">· {tasks.length}</span>
       </div>
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         {shown.map((task) => (
           <TaskCard
             key={task.id}
@@ -145,7 +145,7 @@ export default function KanbanBoard({ tasks, onTasksChange, onRefresh, visible =
 
   return (
     <DragDropProvider onDragEnd={handleDragEnd}>
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-start">
         {COLUMNS.map((col) => (
           <KanbanColumn
             key={col}

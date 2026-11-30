@@ -52,7 +52,7 @@ export default function Login() {
             />
             <button
               type="submit"
-              className="py-3 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all"
+              className="py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all"
             >
               Login
             </button>

@@ -21,7 +21,7 @@ export default function Home() {
       <div className="grid grid-cols-2 text-center gap-x-3 w-xl mx-auto py-12">
         <Link
           to={user && user.id ? "/projects" : "/login"}
-          className="px-6 py-4 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all cursor-pointer"
+          className="px-6 py-4 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
         >
           Go to Projects
         </Link>

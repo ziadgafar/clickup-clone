@@ -5,7 +5,7 @@ import Avatar from "../components/Avatar";
 // Lazy so the 58 KB WebGL background loads after the page paints.
 const Topography = lazy(() => import("../components/Topography"));
 import { useTheme } from "../context/ThemeContext";
-import { COLUMNS, COLUMN_LABELS, COLUMN_COLORS, COLUMN_HEADER_COLORS } from "../components/columns";
+import { COLUMNS, COLUMN_LABELS, COLUMN_DOTS, pillColor } from "../components/columns";
 
 const REPO = "https://github.com/ziadgafar/clickup-clone";
 
@@ -53,7 +53,7 @@ html { scroll-behavior: smooth }
 .line > span { display: block; animation: line-rise .9s cubic-bezier(.2,.8,.2,1) both }
 .sheen { position: relative; overflow: hidden }
 .sheen::after { content: ""; position: absolute; inset: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: sheen 2.8s ease-in-out infinite }
-.dark .sheen::after { background: linear-gradient(90deg, transparent, rgba(0,0,0,.15), transparent) }
+.sheen::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent) }
 .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1) }
 .reveal.in { opacity: 1; transform: none }
 /* Hero board sits tilted in 3D; flattens on hover or once the visitor drags (dnd-kit needs it flat to track the pointer). */
@@ -69,9 +69,9 @@ html { scroll-behavior: smooth }
 }
 `;
 
-const card = "bg-white dark:bg-neutral-800 rounded-2xl shadow-sm";
+const card = "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-2xl";
 const muted = "text-neutral-500 dark:text-neutral-400";
-const primaryBtn = "px-5 py-3 rounded-lg font-bold bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all";
+const primaryBtn = "px-5 py-3 rounded-lg font-bold bg-accent text-black hover:brightness-95 transition-all";
 const pad = "px-4 sm:px-6 lg:px-24";
 
 function Card({ task, delay }) {
@@ -80,11 +80,11 @@ function Card({ task, delay }) {
     <div
       ref={ref}
       style={{ animationDelay: `${delay}ms`, opacity: isDragging ? 0.5 : undefined }}
-      className="pop bg-white dark:bg-neutral-700 rounded-xl p-2.5 shadow-sm cursor-grab active:cursor-grabbing transition-transform hover:-translate-y-0.5 hover:shadow-md"
+      className="pop bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/60 rounded-xl p-2.5 cursor-grab active:cursor-grabbing transition-transform hover:-translate-y-0.5"
     >
-      <p className="text-sm font-bold text-black dark:text-white mb-2">{task.title}</p>
+      <p className="text-sm font-medium leading-snug text-black dark:text-neutral-100 mb-2">{task.title}</p>
       <div className="flex items-center gap-1">
-        <span className="min-w-0 truncate text-[10px] px-1.5 py-0.5 bg-neutral-100 dark:bg-neutral-600 text-neutral-600 dark:text-neutral-300 rounded-full">{task.tag}</span>
+        <span style={{ background: pillColor(task.tag) }} className="min-w-0 truncate text-[10px] font-medium px-1.5 py-0.5 text-neutral-900 rounded-md">{task.tag}</span>
         <span className="ml-auto shrink-0"><Avatar name={task.who} /></span>
       </div>
     </div>
@@ -96,15 +96,14 @@ function Column({ id, tasks }) {
   return (
     <div
       ref={ref}
-      className={`rounded-2xl border-2 ${COLUMN_COLORS[id]} p-2 min-h-40 min-w-0 transition-colors ${
-        isDropTarget ? "bg-neutral-100 dark:bg-neutral-700/40" : "bg-neutral-50/50 dark:bg-neutral-900/20"
+      className={`rounded-2xl border border-neutral-200 dark:border-neutral-800 p-2 min-h-40 min-w-0 transition-colors ${
+        isDropTarget ? "bg-neutral-100 dark:bg-neutral-800/60" : "bg-neutral-50 dark:bg-neutral-950/60"
       }`}
     >
-      <div className="flex items-center justify-between mb-3">
-        <h3 className={`text-xs font-black uppercase tracking-widest ${COLUMN_HEADER_COLORS[id]}`}>{COLUMN_LABELS[id]}</h3>
-        <span className="text-xs font-bold bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-500 px-2 py-0.5 rounded-full shadow-sm">
-          {tasks.length}
-        </span>
+      <div className="flex items-center gap-1.5 px-1 mb-3 min-w-0">
+        <span className={`w-2 h-2 shrink-0 rounded-full ${COLUMN_DOTS[id]}`} />
+        <h3 className="text-xs font-semibold truncate">{COLUMN_LABELS[id]}</h3>
+        <span className="text-xs text-neutral-400">· {tasks.length}</span>
       </div>
       <div className="flex flex-col gap-2">
         {tasks.map((t, i) => <Card key={t.id} task={t} delay={i * 80} />)}
@@ -148,7 +147,7 @@ function DemoBoard() {
         ))}
       </div>
       <p className={`mt-4 text-sm ${muted} flex items-center gap-2`}>
-        <span className={`w-2 h-2 rounded-full bg-green-500 ${auto ? "pulse-dot" : ""}`} />
+        <span className={`w-2 h-2 rounded-full bg-accent ${auto ? "pulse-dot" : ""}`} />
         {auto ? "Playing a demo. Drag any card to take over." : "Your board now. Nothing here is saved."}
         {!auto && (
           <button onClick={() => { setTasks(START); setAuto(true); }} className="font-bold text-black dark:text-white hover:underline">
@@ -176,14 +175,14 @@ export default function Landing() {
   const { theme } = useTheme();
 
   return (
-    <div className="min-h-screen w-full bg-gray-100 dark:bg-neutral-900 text-black dark:text-white overflow-x-hidden">
+    <div className="min-h-screen w-full bg-neutral-100 dark:bg-neutral-950 text-black dark:text-white overflow-x-hidden">
       <style>{css}</style>
 
-      <nav className={`nav-in flex items-center justify-between ${pad} py-4 border-b border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900`}>
+      <nav className={`nav-in flex items-center justify-between ${pad} py-4 border-b border-neutral-200 dark:border-neutral-800 bg-white/80 dark:bg-neutral-950/80 backdrop-blur`}>
         <img src="/logo.png" alt="Poseidon X" className="h-7 dark:brightness-0 dark:invert" />
         <div className="flex items-center gap-4 text-sm font-semibold">
           <a href={REPO} className={`${muted} hover:text-black dark:hover:text-white`}>GitHub</a>
-          <Link to="/login" className="px-4 py-2 rounded-lg bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all">
+          <Link to="/login" className="px-4 py-2 rounded-lg bg-accent text-black hover:brightness-95 transition-all">
             Open app
           </Link>
         </div>
@@ -195,7 +194,7 @@ export default function Landing() {
         <div className="absolute inset-0 pointer-events-none mask-[linear-gradient(to_bottom,#000_75%,transparent)]">
           <Suspense fallback={null}>
             <Topography
-              color={theme === "dark" ? "#404040" : "#e0e0e0"}
+              color={theme === "dark" ? "#2a2a2a" : "#e0e0e0"}
               lightMode={theme !== "dark"}
               glow={0}
               dpr={1}
@@ -204,7 +203,7 @@ export default function Landing() {
         </div>
         <div className="relative">
         <p className={`rise inline-flex items-center gap-2 text-sm font-semibold ${card} px-3 py-1 rounded-full! mb-5`}>
-          <span className="w-2 h-2 rounded-full bg-blue-500 pulse-dot" />
+          <span className="w-2 h-2 rounded-full bg-accent pulse-dot" />
           Becoming multi-tenant: one platform, many teams
         </p>
         <h1 className="text-4xl sm:text-6xl xl:text-5xl 2xl:text-6xl font-black leading-tight mb-6">
@@ -220,7 +219,7 @@ export default function Landing() {
         </p>
         <div className="rise flex flex-wrap gap-3" style={{ animationDelay: "700ms" }}>
           <a href={REPO} className={`sheen ${primaryBtn}`}>View source</a>
-          <Link to="/login" className={`px-5 py-3 rounded-lg font-bold ${card} hover:bg-neutral-100 dark:hover:bg-neutral-700 transition-all`}>Open app</Link>
+          <Link to="/login" className={`px-5 py-3 rounded-lg font-bold ${card} hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all`}>Open app</Link>
         </div>
         </div>
         <div className="relative rise" style={{ animationDelay: "400ms" }}>
@@ -232,8 +231,8 @@ export default function Landing() {
         <h2 className="reveal text-3xl font-black mb-8">What it does</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map(([title, text, icon], i) => (
-            <div key={title} style={{ transitionDelay: `${(i % 3) * 100}ms` }} className={`reveal group ${card} p-6 hover:shadow-lg`}>
-              <span className="inline-flex items-center justify-center size-11 mb-4 rounded-xl bg-neutral-100 dark:bg-neutral-700 transition-colors group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black">
+            <div key={title} style={{ transitionDelay: `${(i % 3) * 100}ms` }} className={`reveal group ${card} p-6 hover:border-neutral-300 dark:hover:border-neutral-700`}>
+              <span className="inline-flex items-center justify-center size-11 mb-4 rounded-xl bg-neutral-100 dark:bg-neutral-800 transition-colors group-hover:bg-accent group-hover:text-black">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
                 </svg>
@@ -258,7 +257,7 @@ export default function Landing() {
       </section>
 
 
-      <footer className={`${pad} py-8 border-t border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-sm ${muted}`}>
+      <footer className={`${pad} py-8 border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm ${muted}`}>
         Built by Ziad Yasser · <a href={REPO} className="font-bold text-black dark:text-white hover:underline">Source on GitHub</a>
       </footer>
     </div>

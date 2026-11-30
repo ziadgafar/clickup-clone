@@ -96,7 +96,7 @@ export default function Users() {
                 {!u.approved && canDelete() && (
                   <button
                     onClick={() => handleApprove(u.id)}
-                    className="flex-1 py-1.5 text-xs font-bold bg-black dark:bg-white text-white dark:text-black rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all cursor-pointer"
+                    className="flex-1 py-1.5 text-xs font-bold bg-accent text-black rounded-lg hover:brightness-95 transition-all cursor-pointer"
                   >
                     Approve
                   </button>
@@ -260,7 +260,7 @@ function EditUserModal({ user, onClose, onUpdated, isAdmin, isSelf }) {
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 bg-black dark:bg-white text-white dark:text-black font-bold rounded-lg hover:bg-neutral-800 dark:hover:bg-neutral-400 transition-all cursor-pointer"
+              className="flex-1 py-3 bg-accent text-black font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
             >
               Save Changes
             </button>

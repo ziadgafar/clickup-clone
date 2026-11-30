@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { supabase, q } from "../supabase";
 import { useAuth } from "../context/AuthContext";
 import { summarizeSkills } from "../skills";
+import { pillColor } from "../components/columns";
 
-const card = "bg-white dark:bg-neutral-800 rounded-2xl p-6 shadow-sm";
-const heading = "text-xs font-bold uppercase tracking-wider text-neutral-500 mb-4";
+const card = "rounded-2xl p-5 bg-neutral-50 dark:bg-neutral-950/60 border border-neutral-200 dark:border-neutral-800";
+const tile = "rounded-xl p-3 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700/60";
+const heading = "text-sm font-semibold text-black dark:text-white mb-4";
 const fmt = (d) => new Date(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 // What I learned: skills summary across tasks, filterable by project and by me.
@@ -29,78 +31,117 @@ export default function Skills() {
   const s = summarizeSkills(shown);
   const top = s.most_used[0]?.count || 1;
 
+  const stats = [
+    ["Skills", s.most_used.length],
+    ["Tasks", s.task_count],
+    ["Lessons", s.learned.length],
+    ["Latest skill", s.newest[0]?.skill ?? "—"],
+  ];
+
   return (
     <div>
-      <h1 className="text-3xl font-black text-black dark:text-white">What I learned</h1>
-      <p className="text-neutral-500 dark:text-neutral-400 mt-1 mb-6">
-        {s.most_used.length} skills across {s.task_count} tasks. Add skills to tasks in the task form or through Claude.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-black dark:text-white">What I learned</h1>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            Add skills to tasks in the task form or through Claude.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={projectId}
+            onChange={(e) => setProjectId(e.target.value)}
+            className="h-10 px-3 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 dark:text-white text-sm"
+          >
+            <option value="">All projects</option>
+            {projects.map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+          <div className="flex h-10 p-1 rounded-lg border border-neutral-200 dark:border-neutral-700 text-sm">
+            {[["Mine", true], ["Everyone", false]].map(([label, v]) => (
+              <button
+                key={label}
+                onClick={() => setMine(v)}
+                className={`px-3 rounded-md cursor-pointer ${mine === v ? "bg-accent text-black font-semibold" : "text-neutral-500 hover:text-black dark:hover:text-white"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-4 mb-6">
-        <select
-          value={projectId}
-          onChange={(e) => setProjectId(e.target.value)}
-          className="px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 dark:text-white text-sm"
-        >
-          <option value="">All projects</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>{p.name}</option>
-          ))}
-        </select>
-        <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300 cursor-pointer">
-          <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
-          Only my tasks
-        </label>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+        {stats.map(([label, value]) => (
+          <div key={label} className={card}>
+            <p className="text-xs text-neutral-500">{label}</p>
+            <p className="mt-2 text-2xl font-semibold text-black dark:text-white truncate">{value}</p>
+          </div>
+        ))}
       </div>
 
       {!s.most_used.length && !s.learned.length ? (
         <div className={`${card} text-neutral-500 text-sm`}>No skills recorded yet for these tasks.</div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section className={card}>
+        <div className="grid gap-3 lg:grid-cols-3">
+          <section className={`${card} lg:col-span-2`}>
             <h2 className={heading}>Most used</h2>
             <ul className="flex flex-col gap-3">
-              {s.most_used.slice(0, 15).map((k) => (
-                <li key={k.skill} title={k.tasks.join("\n")}>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-bold text-black dark:text-white">{k.skill}</span>
-                    <span className="text-neutral-500">{k.count} {k.count === 1 ? "task" : "tasks"}</span>
+              {s.most_used.slice(0, 12).map((k) => (
+                <li key={k.skill} title={k.tasks.join("\n")} className="grid grid-cols-[8rem_1fr_auto] items-center gap-3 text-sm">
+                  <span className="font-medium text-black dark:text-white truncate">{k.skill}</span>
+                  <div className="h-2 rounded-full bg-neutral-200 dark:bg-neutral-800">
+                    <div className="h-full rounded-full bg-accent" style={{ width: `${(k.count / top) * 100}%` }} />
                   </div>
-                  <div className="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-700">
-                    <div className="h-full rounded-full bg-black dark:bg-white" style={{ width: `${(k.count / top) * 100}%` }} />
-                  </div>
+                  <span className="text-neutral-500 tabular-nums">{k.count}</span>
                 </li>
               ))}
             </ul>
           </section>
 
           <section className={card}>
-            <h2 className={heading}>Newest skills</h2>
-            <ul className="flex flex-col divide-y divide-neutral-100 dark:divide-neutral-700">
-              {s.newest.slice(0, 15).map((k) => (
-                <li key={k.skill} className="flex justify-between gap-4 py-2 text-sm">
-                  <span className="font-bold text-black dark:text-white">{k.skill}</span>
-                  <span className="text-neutral-500 text-right">
-                    first used {fmt(k.first_used)} · {k.tasks[0]}
-                  </span>
-                </li>
+            <h2 className={heading}>All skills</h2>
+            <div className="flex flex-wrap gap-1.5">
+              {s.most_used.map((k) => (
+                <span
+                  key={k.skill}
+                  title={`${k.count} ${k.count === 1 ? "task" : "tasks"}`}
+                  style={{ background: pillColor(k.skill) }}
+                  className="text-xs font-medium px-2 py-0.5 rounded-md text-neutral-900"
+                >
+                  {k.skill}
+                </span>
               ))}
-            </ul>
+            </div>
+          </section>
+
+          <section className={`${card} lg:col-span-3`}>
+            <h2 className={heading}>Newest skills</h2>
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              {s.newest.slice(0, 8).map((k) => (
+                <div key={k.skill} className={tile}>
+                  <span style={{ background: pillColor(k.skill) }} className="text-xs font-medium px-2 py-0.5 rounded-md text-neutral-900">
+                    {k.skill}
+                  </span>
+                  <p className="mt-2 text-sm text-black dark:text-neutral-100 line-clamp-2">{k.tasks[0]}</p>
+                  <p className="mt-2 text-xs text-neutral-400">{fmt(k.first_used)}</p>
+                </div>
+              ))}
+            </div>
           </section>
 
           {s.learned.length > 0 && (
-            <section className={`${card} lg:col-span-2`}>
+            <section className={`${card} lg:col-span-3`}>
               <h2 className={heading}>Lessons from tasks</h2>
-              <ul className="flex flex-col gap-4">
+              <div className="grid gap-2.5 md:grid-cols-2">
                 {s.learned.map((l) => (
-                  <li key={l.task_id}>
-                    <p className="text-xs text-neutral-500">
-                      {fmt(l.date)} · {l.title}
-                    </p>
-                    <p className="text-sm text-black dark:text-white whitespace-pre-wrap break-words">{l.learned}</p>
-                  </li>
+                  <div key={l.task_id} className={tile}>
+                    <p className="text-xs text-neutral-400">{fmt(l.date)} · {l.title}</p>
+                    <p className="mt-1 text-sm text-black dark:text-neutral-100 whitespace-pre-wrap break-words">{l.learned}</p>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </section>
           )}
         </div>

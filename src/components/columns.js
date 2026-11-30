@@ -8,18 +8,18 @@ export const COLUMN_LABELS = {
   done: "Done",
 };
 
-export const COLUMN_COLORS = {
-  todo: "border-neutral-500",
-  in_progress: "border-blue-300",
-  blocked: "border-red-300",
-  review: "border-yellow-300",
-  done: "border-green-300",
+export const COLUMN_DOTS = {
+  todo: "bg-neutral-400",
+  in_progress: "bg-blue-400",
+  blocked: "bg-red-400",
+  review: "bg-yellow-400",
+  done: "bg-accent",
 };
 
-export const COLUMN_HEADER_COLORS = {
-  todo: "text-neutral-500",
-  in_progress: "text-blue-500",
-  blocked: "text-red-500",
-  review: "text-yellow-500",
-  done: "text-green-500",
+// Pastel pill per tag/skill name, stable across renders (same name, same colour).
+const PILLS = ["#f8b4d9", "#fde68a", "#fca5a5", "#bbf7d0", "#a5f3fc", "#fdba74", "#c4b5fd", "#d9f99d", "#e7e5e4"];
+export const pillColor = (name) => {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return PILLS[Math.abs(h) % PILLS.length];
 };
