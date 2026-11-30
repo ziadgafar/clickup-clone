@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Avatar from "../components/Avatar";
 import { supabase, q } from "../supabase";
 import { useAuth } from "../context/AuthContext";
 
@@ -39,12 +40,12 @@ export default function Users() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure?")) return;
+    if (!window.confirm("Delete this member? Their tasks become unassigned and their projects move to you.")) return;
     try {
       await q(supabase.rpc("delete_user", { uid: id }));
       fetchUsers();
-    } catch {
-      alert("Failed to delete user.");
+    } catch (err) {
+      alert(err.message || "Failed to delete user.");
     }
   };
 
@@ -69,13 +70,11 @@ export default function Users() {
               className="bg-white dark:bg-neutral-800 rounded-2xl p-4 shadow-sm"
             >
               <div className="flex items-center gap-3 mb-3">
-                <img
-                  src={
-                    u.profile_picture ||
-                    `https://ui-avatars.com/api/?name=${u.name}&background=0D8ABC&color=fff`
-                  }
-                  className="w-10 h-10 rounded-full"
-                />
+                {u.profile_picture ? (
+                  <img src={u.profile_picture} className="w-10 h-10 rounded-full" />
+                ) : (
+                  <Avatar name={u.name} className="w-10 h-10 text-sm" />
+                )}
                 <div>
                   <p className="font-bold text-black dark:text-white text-sm">
                     {u.name}
@@ -180,7 +179,10 @@ function EditUserModal({ user, onClose, onUpdated, isAdmin, isSelf }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div className="bg-white dark:bg-neutral-800 rounded-2xl p-6 sm:p-8 w-full max-w-lg shadow-xl max-h-full overflow-y-auto">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-black text-black dark:text-white">
