@@ -138,6 +138,33 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
           </div>
 
           <div className="flex flex-col">
+            <div className="flex items-center justify-between pb-1">
+              <p className="text-neutral-400 text-xs">Images (or paste a screenshot)</p>
+              <label className="px-2 py-1 text-xs font-bold border border-neutral-200 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition-all cursor-pointer">
+                Add image
+                <input type="file" accept="image/*" multiple hidden onChange={(e) => (addImages(e.target.files), (e.target.value = ""))} />
+              </label>
+            </div>
+            {images.length > 0 && (
+              <div className="grid grid-cols-4 gap-2">
+                {images.map((img) => (
+                  <div key={img.url} className="relative group">
+                    <img src={img.url} alt="" className="w-full aspect-square object-cover rounded-lg border border-neutral-200 dark:border-neutral-700" />
+                    <button
+                      type="button"
+                      onClick={() => setImages((prev) => prev.filter((i) => i !== img))}
+                      aria-label="Remove image"
+                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col">
             <p className="text-neutral-400 text-xs pb-0.5">Priority</p>
             <select
               name="priority"
@@ -206,33 +233,6 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
               onChange={handleChange}
               className="px-4 py-3 rounded-lg border border-neutral-200 dark:border-neutral-600 bg-transparent dark:text-white focus:outline-none focus:ring-2 focus:ring-black dark:focus:ring-white"
             />
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between pb-1">
-              <p className="text-neutral-400 text-xs">Images (or paste a screenshot)</p>
-              <label className="px-2 py-1 text-xs font-bold border border-neutral-200 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition-all cursor-pointer">
-                Add image
-                <input type="file" accept="image/*" multiple hidden onChange={(e) => (addImages(e.target.files), (e.target.value = ""))} />
-              </label>
-            </div>
-            {images.length > 0 && (
-              <div className="grid grid-cols-4 gap-2">
-                {images.map((img) => (
-                  <div key={img.url} className="relative group">
-                    <img src={img.url} alt="" className="w-full aspect-square object-cover rounded-lg border border-neutral-200 dark:border-neutral-700" />
-                    <button
-                      type="button"
-                      onClick={() => setImages((prev) => prev.filter((i) => i !== img))}
-                      aria-label="Remove image"
-                      className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white text-xs opacity-0 group-hover:opacity-100 focus:opacity-100 cursor-pointer"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
 
           <div className="flex gap-3 mt-2">
