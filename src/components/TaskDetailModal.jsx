@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { supabase, q, setTaskTags, toSkills } from "../supabase";
+import { supabase, q, setTaskTags, toSkills, removeTaskImages } from "../supabase";
 import { useAuth } from "../context/AuthContext";
+import TaskImages from "./TaskImages";
 
 export default function TaskDetailModal({
   task,
@@ -119,6 +120,7 @@ export default function TaskDetailModal({
   const handleDelete = async () => {
     if (!window.confirm(`Delete "${task.title}"? This can't be undone.`)) return;
     try {
+      await removeTaskImages(task.id);
       await q(supabase.from("tasks").delete().eq("id", task.id));
       onUpdated();
     } catch (err) {
@@ -361,6 +363,8 @@ export default function TaskDetailModal({
               </div>
             </div>
           )}
+
+          <TaskImages taskId={task.id} />
 
           {/* Comments */}
           <div>

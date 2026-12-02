@@ -7,6 +7,10 @@ import { summarizeSkills } from "../src/skills.js";
 
 const STATUSES = ["todo", "in_progress", "blocked", "review", "done"];
 const PRIORITIES = ["low", "medium", "high"];
+const BUCKET = "task-images";
+const IMAGES = Symbol("images"); // MCP image blocks riding on a result; JSON.stringify skips symbol keys
+// ponytail: images are downscaled on upload (~200 KB each); cap keeps get_task under Vercel's 4.5 MB response limit.
+const MAX_IMAGES = 10;
 const TASK_COLS =
   "id, project_id, title, description, status, priority, archived, skills, learned, created_at, assignee:profiles!tasks_assigned_to_fkey(name, email), tags(name)";
 
@@ -44,7 +48,7 @@ const TOOLS = [
   },
   {
     name: "get_task",
-    description: "Get one task with its comments.",
+    description: "Get one task with its comments and its attached images (screenshots, mockups) as image content.",
     inputSchema: { type: "object", properties: { task_id: { type: "integer" } }, required: ["task_id"] },
   },
   {
@@ -155,14 +159,24 @@ const handlers = {
     return q(query);
   },
 
-  get_task: (db, a) =>
-    q(
+  get_task: async (db, a) => {
+    const task = await q(
       db
         .from("tasks")
         .select(`${TASK_COLS}, comments(content, created_at, author:profiles(name))`)
         .eq("id", a.task_id)
         .single(),
-    ),
+    );
+    const files = (await q(db.storage.from(BUCKET).list(`${a.task_id}`, { sortBy: { column: "name", order: "asc" } }))).filter((f) => !f.name.startsWith("."));
+    task.images = files.map((f) => f.name);
+    task[IMAGES] = await Promise.all(
+      files.slice(0, MAX_IMAGES).map(async (f) => {
+        const blob = await q(db.storage.from(BUCKET).download(`${a.task_id}/${f.name}`));
+        return { type: "image", mimeType: blob.type || "image/webp", data: Buffer.from(await blob.arrayBuffer()).toString("base64") };
+      }),
+    );
+    return task;
+  },
 
   create_task: async (db, a, userId) => {
     check(a);
@@ -250,7 +264,7 @@ export async function rpc(msg, db, userId) {
       if (!fn) return { jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: `Unknown tool ${name}` } };
       try {
         const data = await fn(db, args, userId);
-        return reply({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }] });
+        return reply({ content: [{ type: "text", text: JSON.stringify(data, null, 2) }, ...(data?.[IMAGES] ?? [])] });
       } catch (e) {
         return reply({ content: [{ type: "text", text: e.message }], isError: true });
       }

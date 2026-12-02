@@ -68,3 +68,28 @@ export async function setTaskTags(taskId, tagIds) {
 
 // "React, SQL ," -> ["React", "SQL"]
 export const toSkills = (text) => text.split(",").map((s) => s.trim()).filter(Boolean);
+
+// Task images live in Storage under "<task_id>/" (see supabase/007_task_images.sql).
+export const BUCKET = "task-images";
+export async function removeTaskImages(taskId) {
+  const files = await q(supabase.storage.from(BUCKET).list(`${taskId}`));
+  if (files.length) await q(supabase.storage.from(BUCKET).remove(files.map((f) => `${taskId}/${f.name}`)));
+}
+
+// Downscale to WebP (max 1600px) so Claude, via /api/mcp get_task, gets small readable images.
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * k);
+  canvas.height = Math.round(bmp.height * k);
+  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  return new Promise((ok) => canvas.toBlob(ok, "image/webp", 0.85));
+}
+
+export const imagesOnly = (files) => [...(files ?? [])].filter((f) => f.type.startsWith("image/"));
+
+export async function uploadTaskImages(taskId, files) {
+  for (const [i, f] of files.entries())
+    await q(supabase.storage.from(BUCKET).upload(`${taskId}/${Date.now()}-${i}.webp`, await shrink(f), { contentType: "image/webp" }));
+}

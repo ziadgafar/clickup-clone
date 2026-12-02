@@ -72,3 +72,15 @@ assert.deepEqual(sum.most_used[0], { skill: "React", count: 2, tasks: ["A", "B"]
 assert.equal(sum.newest[0].skill, "Go");
 assert.deepEqual(sum.learned.map((l) => l.title), ["B", "A"]);
 console.log("skills check ok");
+
+// get_task attaches stored images as MCP image blocks after the JSON text
+const img = fakeDb({ tasks: [{ data: { id: 5, title: "Mockup" } }] });
+img.storage = { from: () => ({
+  list: async () => ({ data: [{ name: ".emptyFolderPlaceholder" }, { name: "1.webp" }] }),
+  download: async () => ({ data: new Blob([new Uint8Array([1, 2, 3])], { type: "image/webp" }) }),
+}) };
+const gt = await call("get_task", { task_id: 5 }, img);
+assert.equal(gt.result.isError, undefined, gt.result.content[0].text);
+assert.deepEqual(JSON.parse(gt.result.content[0].text).images, ["1.webp"]);
+assert.deepEqual(gt.result.content[1], { type: "image", mimeType: "image/webp", data: "AQID" });
+console.log("images check ok");

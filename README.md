@@ -10,7 +10,7 @@ React 19 · Vite · Tailwind 4 · React Router · @dnd-kit · Supabase (`@supaba
 
 ### 1. Supabase
 
-1. Create a project, open the **SQL Editor**, and run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/002_claude_access.sql`](supabase/002_claude_access.sql), then [`supabase/003_archive_no_dates.sql`](supabase/003_archive_no_dates.sql), then [`supabase/004_admin_approval.sql`](supabase/004_admin_approval.sql), then [`supabase/005_delete_member_keeps_work.sql`](supabase/005_delete_member_keeps_work.sql), then [`supabase/006_task_skills.sql`](supabase/006_task_skills.sql).
+1. Create a project, open the **SQL Editor**, and run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/002_claude_access.sql`](supabase/002_claude_access.sql), then [`supabase/003_archive_no_dates.sql`](supabase/003_archive_no_dates.sql), then [`supabase/004_admin_approval.sql`](supabase/004_admin_approval.sql), then [`supabase/005_delete_member_keeps_work.sql`](supabase/005_delete_member_keeps_work.sql), then [`supabase/006_task_skills.sql`](supabase/006_task_skills.sql), then [`supabase/007_task_images.sql`](supabase/007_task_images.sql).
 2. Under **Authentication → Providers → Email**, you may want to turn off "Confirm email" for a 4-person team.
 3. New sign-ups wait on a "Waiting for approval" screen until an admin clicks **Approve** on the Team page. Until then the database gives them no access.
 4. Make yourself admin:
