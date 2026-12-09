@@ -29,12 +29,13 @@ export default function Tasks() {
   const [modal, setModal] = useState(null); // "task" | "project" | "edit"
   const [showArchived, setShowArchived] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [descOpen, setDescOpen] = useState(false);
 
   // filters live in the URL so they survive switching projects and can be linked to
   const [params, setParams] = useSearchParams();
   const assignee = params.get("assignee") ?? user.name; // default: my tasks
   const created = params.get("created") || "";
+  const from = params.get("from") || "";
+  const to = params.get("to") || "";
   const view = params.get("view") || "board";
   const filtered = assignee !== user.name || !!created;
   const setParam = (key) => (e) => {
@@ -111,14 +112,19 @@ export default function Tasks() {
     }
   };
 
+  // created: "" any time, "today", N days, or "custom" with from/to dates (YYYY-MM-DD, local, both inclusive).
   const since = !created
     ? 0
     : created === "today"
       ? new Date().setHours(0, 0, 0, 0)
-      : Date.now() - created * 864e5;
-  const visible = (t) =>
-    (!assignee || (assignee === "-" ? !t.assignee : t.assignee === assignee)) &&
-    new Date(t.created_at) >= since;
+      : created === "custom"
+        ? from ? new Date(`${from}T00:00`).getTime() : 0
+        : Date.now() - created * 864e5;
+  const until = created === "custom" && to ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
+  const visible = (t) => {
+    const at = new Date(t.created_at).getTime();
+    return (!assignee || (assignee === "-" ? !t.assignee : t.assignee === assignee)) && at >= since && at <= until;
+  };
 
   const field =
     "px-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900 dark:text-white text-sm flex-1 sm:flex-none";
@@ -192,16 +198,6 @@ export default function Tasks() {
           </button>
         </div>
       </div>
-      {/* Long descriptions stay on one line; click to read all of it. */}
-      {project?.description && (
-        <p
-          onClick={() => setDescOpen((v) => !v)}
-          title={descOpen ? undefined : project.description}
-          className={`mt-1 max-w-4xl text-sm text-neutral-500 dark:text-neutral-400 cursor-pointer ${descOpen ? "" : "line-clamp-1"}`}
-        >
-          {project.description}
-        </p>
-      )}
       </div>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 mb-6 border-b border-neutral-200 dark:border-neutral-800">
@@ -248,8 +244,16 @@ export default function Tasks() {
           <option value="7">Last 7 days</option>
           <option value="30">Last 30 days</option>
           <option value="90">Last 90 days</option>
+          <option value="custom">Custom range…</option>
         </select>
         </label>
+        {created === "custom" && (
+          <div className="flex items-center gap-2">
+            <input type="date" value={from} max={to || undefined} onChange={setParam("from")} aria-label="From" className={`${field} h-10 dark:[color-scheme:dark]`} />
+            <span className="text-neutral-400 text-sm">to</span>
+            <input type="date" value={to} min={from || undefined} onChange={setParam("to")} aria-label="To" className={`${field} h-10 dark:[color-scheme:dark]`} />
+          </div>
+        )}
         <button onClick={() => setShowArchived((v) => !v)} className={small}>
           {showArchived ? "Hide archived" : `Archived (${archived.length})`}
         </button>
@@ -263,7 +267,9 @@ export default function Tasks() {
         <button
           onClick={() => setShowFilters((v) => !v)}
           aria-expanded={showFilters}
-          className={`relative flex items-center gap-2 px-3 h-10 rounded-lg text-sm border cursor-pointer transition-colors ${
+          aria-label="Filter"
+          title="Filter"
+          className={`relative flex items-center justify-center w-10 h-10 rounded-lg text-sm border cursor-pointer transition-colors ${
             showFilters
               ? "border-accent text-accent"
               : "border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
@@ -272,7 +278,6 @@ export default function Tasks() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
           </svg>
-          Filter
           {/* dot = a filter other than the default (my tasks, any time) is on while collapsed */}
           {filtered && !showFilters && (
             <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-accent" />
@@ -283,7 +288,14 @@ export default function Tasks() {
       </div>
 
       {view === "overview" ? (
-        <Skills projectId={id} />
+        <>
+          {project?.description && (
+            <p className="mb-6 max-w-4xl text-sm leading-relaxed whitespace-pre-line text-neutral-600 dark:text-neutral-300">
+              {project.description}
+            </p>
+          )}
+          <Skills projectId={id} />
+        </>
       ) : (
       <>
 
