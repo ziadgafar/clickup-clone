@@ -22,7 +22,7 @@ export default function Tasks() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
-  const [people, setPeople] = useState([]);
+  const [people, setPeople] = useState([]); // [{ name, profile_picture }]
   const [tasks, setTasks] = useState([]);
   const [archived, setArchived] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -78,8 +78,8 @@ export default function Tasks() {
 
   useEffect(() => {
     fetchProjects();
-    q(supabase.from("profiles").select("name").eq("approved", true).order("name"))
-      .then((u) => setPeople(u.map((x) => x.name)))
+    q(supabase.from("profiles").select("name, profile_picture").eq("approved", true).order("name"))
+      .then(setPeople)
       .catch(() => {});
   }, []);
 
@@ -226,7 +226,8 @@ export default function Tasks() {
         <AssigneePicker
           value={assignee}
           onChange={setParam("assignee")}
-          people={people}
+          people={people.map((p) => p.name)}
+          pictures={Object.fromEntries(people.map((p) => [p.name, p.profile_picture]))}
           me={user.name}
           className="flex-1 sm:flex-none sm:w-52"
         />

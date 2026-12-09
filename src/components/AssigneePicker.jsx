@@ -2,8 +2,8 @@ import { useState } from "react";
 import Avatar from "./Avatar";
 
 // Native <select> can't show avatars, hence this small listbox.
-// value: "" = all, "-" = unassigned, otherwise a name.
-export default function AssigneePicker({ value, onChange, people, me, className = "" }) {
+// value: "" = all, "-" = unassigned, otherwise a name. pictures: { name: profile picture url }.
+export default function AssigneePicker({ value, onChange, people, me, pictures = {}, className = "" }) {
   const [open, setOpen] = useState(false);
   const label = (v) =>
     v === "" ? "All assignees" : v === "-" ? "Unassigned" : v === me ? `${v} (me)` : v;
@@ -22,7 +22,7 @@ export default function AssigneePicker({ value, onChange, people, me, className 
         onClick={() => setOpen((o) => !o)}
         className="w-full h-10 flex items-center gap-2 px-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900 dark:text-white text-sm cursor-pointer"
       >
-        {value && value !== "-" && <Avatar name={value} className="w-5 h-5 text-[0.5625rem]" />}
+        {value && value !== "-" && <Avatar name={value} src={pictures[value]} className="w-5 h-5 text-[0.5625rem]" />}
         <span className="truncate">{label(value)}</span>
         <span
           aria-hidden="true"
@@ -53,7 +53,7 @@ export default function AssigneePicker({ value, onChange, people, me, className 
                 }`}
               >
                 {v && v !== "-" ? (
-                  <Avatar name={v} className="w-5 h-5 text-[0.5625rem]" />
+                  <Avatar name={v} src={pictures[v]} className="w-5 h-5 text-[0.5625rem]" />
                 ) : (
                   <span className="w-5" />
                 )}
