@@ -142,14 +142,19 @@ export default function Tasks() {
                 <input type="file" accept="image/*" hidden onChange={changeIcon} />
               </label>
             )}
+            {/* Big title as text, with an invisible normal-size select on top: the native list uses the select's font. */}
+            <div className="relative flex items-center gap-1 min-w-0 text-2xl font-semibold text-black dark:text-white">
+              <span className="truncate">{project?.name ?? "All projects"}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4 shrink-0" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
             <select
               value={id || ""}
               onChange={(e) =>
                 navigate(`/projects${e.target.value ? `/${e.target.value}` : ""}?${params}`)
               }
               aria-label="Project"
-              style={{ fieldSizing: "content" }}
-              className="text-2xl font-semibold text-black dark:text-white bg-transparent cursor-pointer min-w-0 truncate"
+              className="absolute inset-0 w-full opacity-0 cursor-pointer text-sm bg-white dark:bg-neutral-900 text-black dark:text-white"
             >
               <option value="">All projects</option>
               {projects.map((p) => (
@@ -158,6 +163,7 @@ export default function Tasks() {
                 </option>
               ))}
             </select>
+            </div>
             {project && canManage && (
               <div className="flex items-center ml-1">
                 <button onClick={() => setModal("edit")} title="Edit project" aria-label="Edit project" className={iconBtn}>
