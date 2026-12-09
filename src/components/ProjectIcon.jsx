@@ -11,6 +11,7 @@ const ICONS = {
   massari: "/projects/massari.png",
   gowork: "/projects/gowork.png",
   godzilla: "/projects/godzilla.png",
+  aqary: "/projects/aqary.png",
 };
 
 export default function ProjectIcon({ name, className = "w-5 h-5 text-[9px]" }) {
