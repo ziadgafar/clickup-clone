@@ -77,9 +77,9 @@ export async function removeTaskImages(taskId) {
 }
 
 // Downscale to WebP (max 1600px) so Claude, via /api/mcp get_task, gets small readable images.
-async function shrink(file) {
+async function shrink(file, max = 1600) {
   const bmp = await createImageBitmap(file);
-  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * k);
   canvas.height = Math.round(bmp.height * k);
@@ -92,4 +92,10 @@ export const imagesOnly = (files) => [...(files ?? [])].filter((f) => f.type.sta
 export async function uploadTaskImages(taskId, files) {
   for (const [i, f] of files.entries())
     await q(supabase.storage.from(BUCKET).upload(`${taskId}/${Date.now()}-${i}.webp`, await shrink(f), { contentType: "image/webp" }));
+}
+
+// Profile pictures and project icons (see supabase/008_custom_icons.sql). Fixed path + ?v= so the new one shows at once.
+export async function uploadIcon(path, file) {
+  await q(supabase.storage.from("icons").upload(path, await shrink(file, 256), { contentType: "image/webp", upsert: true }));
+  return `${supabase.storage.from("icons").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
 }

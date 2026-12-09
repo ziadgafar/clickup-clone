@@ -1,7 +1,6 @@
 import Avatar from "./Avatar";
 
-// App icons copied from each project's repo into public/projects/. Projects without one get initials.
-// ponytail: keyed by name; move to a projects.icon column if projects get renamed or added often.
+// Uploaded icon (projects.icon), else the app icon copied from the project's repo into public/projects/, else initials.
 const ICONS = {
   genius: "/projects/genius.png",
   waffar: "/projects/waffar.png",
@@ -14,8 +13,8 @@ const ICONS = {
   aqary: "/projects/aqary.png",
 };
 
-export default function ProjectIcon({ name, className = "w-5 h-5 text-[9px]" }) {
-  const src = ICONS[name.toLowerCase()];
+export default function ProjectIcon({ name, src, className = "w-5 h-5 text-[9px]" }) {
+  src ||= ICONS[name.toLowerCase()];
   return src ? (
     <img src={src} alt="" className={`${className} shrink-0 rounded-md object-cover`} />
   ) : (

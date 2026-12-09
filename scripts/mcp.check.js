@@ -84,3 +84,27 @@ assert.equal(gt.result.isError, undefined, gt.result.content[0].text);
 assert.deepEqual(JSON.parse(gt.result.content[0].text).images, ["1.webp"]);
 assert.deepEqual(gt.result.content[1], { type: "image", mimeType: "image/webp", data: "AQID" });
 console.log("images check ok");
+
+// add_task_image: data URL -> stored under <task_id>/ with the right type; junk rejected
+const up = fakeDb({ tasks: [{ data: { id: 5 } }, { data: { id: 5 } }, { data: { id: 5 } }] });
+const uploads = [];
+up.storage = { from: (b) => ({ upload: async (path, bytes, o) => (uploads.push([b, path, bytes.length, o.contentType]), { data: {} }) }) };
+const png = "data:image/png;base64," + Buffer.from([0x89, 0x50, 0x4e, 0x47]).toString("base64");
+const at = await call("add_task_image", { task_id: 5, data: png }, up);
+assert.equal(at.result.isError, undefined, at.result.content[0].text);
+assert.match(uploads[0][1], /^5\/\d+-claude\.png$/);
+assert.equal(uploads[0][3], "image/png");
+const bad = await call("add_task_image", { task_id: 5, data: Buffer.from("hello").toString("base64") }, up);
+assert.match(bad.result.content[0].text, /Unsupported image type/);
+assert.match((await call("add_task_image", { task_id: 5, url: "http://x" }, up)).result.content[0].text, /https/);
+
+// set_project_icon: raw base64 jpeg sniffed, upserted, URL saved on the project
+const ic = fakeDb({ projects: [{ data: [{ id: 3, name: "Aqary", icon: "u" }] }] });
+ic.storage = { from: () => ({
+  upload: async (path, _b, o) => (assert.equal(path, "projects/3/icon.jpg"), assert.equal(o.upsert, true), { data: {} }),
+  getPublicUrl: (path) => ({ data: { publicUrl: `https://cdn/${path}` } }),
+}) };
+const si = await call("set_project_icon", { project_id: 3, data: Buffer.from([0xff, 0xd8, 0xff]).toString("base64") }, ic);
+assert.equal(si.result.isError, undefined, si.result.content[0].text);
+assert.match(ic.calls.find(([t, m]) => t === "projects" && m === "update")[2].icon, /^https:\/\/cdn\/projects\/3\/icon\.jpg\?v=\d+$/);
+console.log("image tools check ok");

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { supabase, q } from "../supabase";
+import { supabase, q, uploadIcon, imagesOnly } from "../supabase";
 import { useAuth } from "../context/AuthContext";
 import KanbanBoard from "../components/KanbanBoard";
 import AssigneePicker from "../components/AssigneePicker";
@@ -56,13 +56,14 @@ export default function Tasks() {
       let query = supabase
         .from("tasks")
         .select(
-          "*, assignee:profiles!tasks_assigned_to_fkey(name), tags(id, name), project:projects(name)",
+          "*, assignee:profiles!tasks_assigned_to_fkey(name, profile_picture), tags(id, name), project:projects(name)",
         )
         .order("id");
       if (id) query = query.eq("project_id", id);
       const rows = (await q(query)).map((t) => ({
         ...t,
         assignee: t.assignee?.name,
+        assignee_picture: t.assignee?.profile_picture,
         project: id ? null : t.project?.name, // label cards only when mixing projects
       }));
       setTasks(rows.filter((t) => !t.archived));
@@ -84,6 +85,20 @@ export default function Tasks() {
   useEffect(() => {
     fetchTasks();
   }, [id]);
+
+  const changeIcon = async (e) => {
+    const [file] = imagesOnly(e.target.files);
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const icon = await uploadIcon(`projects/${project.id}/icon.webp`, file);
+      await q(supabase.from("projects").update({ icon }).eq("id", project.id));
+      await fetchProjects();
+      window.dispatchEvent(new Event("projects-changed")); // sidebar tree refetches
+    } catch (err) {
+      alert(err.message || "Failed to change icon.");
+    }
+  };
 
   const deleteProject = async () => {
     if (!window.confirm(`Delete "${project.name}" and all its tasks?`)) return;
@@ -121,7 +136,12 @@ export default function Tasks() {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="hidden sm:inline text-2xl font-medium text-neutral-400 dark:text-neutral-500">Projects /</span>
-            {project && <ProjectIcon name={project.name} className="w-8 h-8 text-xs" />}
+            {project && (
+              <label title="Change project icon" className="cursor-pointer hover:opacity-80">
+                <ProjectIcon name={project.name} src={project.icon} className="w-8 h-8 text-xs" />
+                <input type="file" accept="image/*" hidden onChange={changeIcon} />
+              </label>
+            )}
             <select
               value={id || ""}
               onChange={(e) =>

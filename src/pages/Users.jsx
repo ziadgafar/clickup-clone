@@ -70,11 +70,7 @@ export default function Users() {
               className="bg-white dark:bg-neutral-800 rounded-2xl p-4 shadow-sm"
             >
               <div className="flex items-center gap-3 mb-3">
-                {u.profile_picture ? (
-                  <img src={u.profile_picture} className="w-10 h-10 rounded-full" />
-                ) : (
-                  <Avatar name={u.name} className="w-10 h-10 text-sm" />
-                )}
+                <Avatar name={u.name} src={u.profile_picture} className="w-10 h-10 text-sm" />
                 <div>
                   <p className="font-bold text-black dark:text-white text-sm">
                     {u.name}

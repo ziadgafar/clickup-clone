@@ -53,7 +53,7 @@ function TaskCard({ task, onClick }) {
         </span>
         {task.assignee && (
           <span className="ml-auto">
-            <Avatar name={task.assignee} />
+            <Avatar name={task.assignee} src={task.assignee_picture} />
           </span>
         )}
       </div>

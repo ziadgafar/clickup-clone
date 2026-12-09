@@ -11,6 +11,11 @@ const BUCKET = "task-images";
 const IMAGES = Symbol("images"); // MCP image blocks riding on a result; JSON.stringify skips symbol keys
 // ponytail: images are downscaled on upload (~200 KB each); cap keeps get_task under Vercel's 4.5 MB response limit.
 const MAX_IMAGES = 10;
+const IMAGE_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+const imageFields = {
+  data: { type: "string", description: "Base64 image (png, jpeg, webp, gif), plain or as a data: URL" },
+  url: { type: "string", description: "Or an https URL to fetch the image from" },
+};
 const TASK_COLS =
   "id, project_id, title, description, status, priority, archived, skills, learned, created_at, assignee:profiles!tasks_assigned_to_fkey(name, email), tags(name)";
 
@@ -50,6 +55,25 @@ const TOOLS = [
     name: "get_task",
     description: "Get one task with its comments and its attached images (screenshots, mockups) as image content.",
     inputSchema: { type: "object", properties: { task_id: { type: "integer" } }, required: ["task_id"] },
+  },
+  {
+    name: "add_task_image",
+    description: "Attach an image (screenshot, mockup) to a task. Give data (base64) or url. Max 4 MB.",
+    inputSchema: { type: "object", properties: { task_id: { type: "integer" }, ...imageFields }, required: ["task_id"] },
+  },
+  {
+    name: "delete_task_image",
+    description: "Remove an image from a task by its file name (from get_task's images list).",
+    inputSchema: {
+      type: "object",
+      properties: { task_id: { type: "integer" }, name: { type: "string" } },
+      required: ["task_id", "name"],
+    },
+  },
+  {
+    name: "set_project_icon",
+    description: "Set a project's icon (shown in the sidebar and project header). Give data (base64) or url. Max 1 MB.",
+    inputSchema: { type: "object", properties: { project_id: { type: "integer" }, ...imageFields }, required: ["project_id"] },
   },
   {
     name: "create_task",
@@ -142,11 +166,38 @@ function check(args) {
   if (args.priority !== undefined && !PRIORITIES.includes(args.priority)) throw new Error(`priority must be one of ${PRIORITIES}`);
 }
 
+// {data | url} -> { bytes, type }. Only image types the buckets accept.
+async function readImage(a, maxBytes) {
+  let bytes, type;
+  if (a.data) {
+    const m = /^data:([^;,]+);base64,/.exec(a.data);
+    bytes = Buffer.from(m ? a.data.slice(m[0].length) : a.data, "base64");
+    type = m?.[1] ?? sniff(bytes);
+  } else if (a.url) {
+    if (!/^https:\/\//i.test(a.url)) throw new Error("url must be https");
+    const res = await fetch(a.url);
+    if (!res.ok) throw new Error(`Fetching url failed: HTTP ${res.status}`);
+    bytes = Buffer.from(await res.arrayBuffer());
+    type = res.headers.get("content-type")?.split(";")[0] || sniff(bytes);
+  } else throw new Error("Give data (base64) or url");
+  if (!IMAGE_TYPES[type]) throw new Error(`Unsupported image type ${type}; use png, jpeg, webp or gif`);
+  if (!bytes.length || bytes.length > maxBytes) throw new Error(`Image must be 1 byte to ${maxBytes / 1048576} MB`);
+  return { bytes, type };
+}
+
+function sniff(b) {
+  if (b[0] === 0x89 && b[1] === 0x50) return "image/png";
+  if (b[0] === 0xff && b[1] === 0xd8) return "image/jpeg";
+  if (b.subarray(0, 3).toString() === "GIF") return "image/gif";
+  if (b.subarray(8, 12).toString() === "WEBP") return "image/webp";
+  return "unknown";
+}
+
 const taskById = (db, id) => q(db.from("tasks").select(TASK_COLS).eq("id", id).single());
 
 const handlers = {
   list_projects: (db) =>
-    q(db.from("projects").select("id, name, description, status, priority").order("id")),
+    q(db.from("projects").select("id, name, description, status, priority, icon").order("id")),
   list_team: (db) => q(db.from("profiles").select("name, email, role").order("name")),
   list_tags: (db) => q(db.from("tags").select("name").order("name")),
 
@@ -176,6 +227,31 @@ const handlers = {
       }),
     );
     return task;
+  },
+
+  add_task_image: async (db, a) => {
+    await q(db.from("tasks").select("id").eq("id", a.task_id).single());
+    const { bytes, type } = await readImage(a, 4 * 1048576);
+    const name = `${Date.now()}-claude.${IMAGE_TYPES[type]}`;
+    await q(db.storage.from(BUCKET).upload(`${a.task_id}/${name}`, bytes, { contentType: type }));
+    return { task_id: a.task_id, added: name };
+  },
+
+  delete_task_image: async (db, a) => {
+    if (a.name.includes("/")) throw new Error("name is a file name from get_task's images list");
+    const removed = await q(db.storage.from(BUCKET).remove([`${a.task_id}/${a.name}`]));
+    if (!removed.length) throw new Error(`No image ${a.name} on task ${a.task_id}`);
+    return { task_id: a.task_id, deleted: a.name };
+  },
+
+  set_project_icon: async (db, a) => {
+    const { bytes, type } = await readImage(a, 1048576);
+    const path = `projects/${a.project_id}/icon.${IMAGE_TYPES[type]}`;
+    await q(db.storage.from("icons").upload(path, bytes, { contentType: type, upsert: true }));
+    const icon = `${db.storage.from("icons").getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+    const rows = await q(db.from("projects").update({ icon }).eq("id", a.project_id).select("id, name, icon"));
+    if (!rows.length) throw new Error(`Project ${a.project_id} not found`);
+    return rows[0];
   },
 
   create_task: async (db, a, userId) => {

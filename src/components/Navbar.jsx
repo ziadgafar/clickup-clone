@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
-import { supabase, q } from "../supabase";
+import { supabase, q, uploadIcon, imagesOnly } from "../supabase";
 import Avatar from "./Avatar";
 import ProjectIcon from "./ProjectIcon";
 import { useAuth } from "../context/AuthContext";
@@ -48,7 +48,7 @@ function ThemeButton() {
 }
 
 export default function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, refresh } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams();
   const [projects, setProjects] = useState([]);
@@ -56,10 +56,13 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!user?.approved) return;
-    q(supabase.from("projects").select("id, name").order("name")).then(setProjects).catch(() => {});
+    const loadProjects = () => q(supabase.from("projects").select("id, name, icon").order("name")).then(setProjects).catch(() => {});
+    loadProjects();
+    window.addEventListener("projects-changed", loadProjects);
     q(supabase.from("profiles").select("id, name, profile_picture").eq("approved", true).order("name"))
       .then(setTeam)
       .catch(() => {});
+    return () => window.removeEventListener("projects-changed", loadProjects);
   }, [user?.approved, id]);
 
   // Logged out (login/register pages): slim top bar.
@@ -78,6 +81,20 @@ export default function Navbar() {
         </div>
       </nav>
     );
+
+  const changePicture = async (e) => {
+    const [file] = imagesOnly(e.target.files);
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const url = await uploadIcon(`users/${user.id}/avatar.webp`, file);
+      await q(supabase.from("profiles").update({ profile_picture: url }).eq("id", user.id));
+      await refresh();
+      setTeam((t) => t.map((m) => (m.id === user.id ? { ...m, profile_picture: url } : m)));
+    } catch (err) {
+      alert(err.message || "Failed to change picture.");
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -127,7 +144,7 @@ export default function Navbar() {
                       }`
                     }
                   >
-                    <ProjectIcon name={p.name} className="w-6 h-6 text-[0.625rem]" />
+                    <ProjectIcon name={p.name} src={p.icon} className="w-6 h-6 text-[0.625rem]" />
                     <span className="truncate">{p.name}</span>
                   </NavLink>
                 ))}
@@ -154,11 +171,7 @@ export default function Navbar() {
                 title={`${m.name}'s tasks`}
                 className="flex items-center gap-3 px-3 py-1.5 rounded-xl text-sm text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 hover:text-black dark:hover:text-white"
               >
-                {m.profile_picture ? (
-                  <img src={m.profile_picture} className="w-6 h-6 rounded-full" alt="" />
-                ) : (
-                  <Avatar name={m.name} />
-                )}
+                <Avatar name={m.name} src={m.profile_picture} />
                 <span className="truncate">{m.name}</span>
               </Link>
             ))}
@@ -167,18 +180,18 @@ export default function Navbar() {
       )}
 
       <div className="hidden md:flex mt-auto items-center gap-3 p-2 rounded-xl">
-        {user.profile_picture ? (
-          <img src={user.profile_picture} className="w-9 h-9 rounded-full" alt="" />
-        ) : (
-          <Avatar name={user.name} className="w-9 h-9 text-xs" />
-        )}
+        <label title="Change your picture" className="cursor-pointer hover:opacity-80">
+          <Avatar name={user.name} src={user.profile_picture} className="w-9 h-9 text-xs" />
+          <input type="file" accept="image/*" hidden onChange={changePicture} />
+        </label>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold truncate text-black dark:text-white">{user.name}</p>
-          <button onClick={handleLogout} className="text-xs text-neutral-500 hover:text-red-500 capitalize">
-            {user.role} · Logout
-          </button>
+          <p className="text-xs text-neutral-500 capitalize">{user.role}</p>
         </div>
         <ThemeButton />
+        <button onClick={handleLogout} title="Logout" className="p-2 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-red-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+          <Icon d={ICONS.logout} />
+        </button>
       </div>
     </aside>
   );
