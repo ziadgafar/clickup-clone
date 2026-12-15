@@ -17,20 +17,24 @@ const ICONS = {
   connect: "M13.2 8.8a4.5 4.5 0 0 1 1.2 7.2l-4.5 4.5a4.5 4.5 0 0 1-6.4-6.4l1.8-1.8m13.4-.6 1.8-1.8a4.5 4.5 0 0 0-6.4-6.4l-4.5 4.5a4.5 4.5 0 0 0 1.2 7.2",
   sun: "M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z",
   moon: "M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z",
+  collapse: "m18.75 4.5-7.5 7.5 7.5 7.5m-6-15L5.25 12l7.5 7.5",
+  expand: "m5.25 4.5 7.5 7.5-7.5 7.5m6-15 7.5 7.5-7.5 7.5",
   logout: "M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9",
 };
 
-const item = ({ isActive }) =>
-  `flex items-center gap-3 shrink-0 px-3 py-2 rounded-xl text-sm transition-colors ${
+const item = (c) => ({ isActive }) =>
+  `flex items-center gap-3 shrink-0 px-3 py-2 rounded-xl text-sm transition-colors ${c ? "md:justify-center md:px-2" : ""} ${
     isActive
       ? "bg-neutral-100 dark:bg-neutral-800 text-black dark:text-white font-semibold"
       : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900"
   }`;
 
-const Logo = () => (
+// Collapsed (md+ only): just the trident X mark.
+const Logo = ({ collapsed }) => (
   <Link to="/projects" className="flex items-center shrink-0">
     {/* Navy wordmark is unreadable on dark bg, so render it white there */}
-    <img src="/logo.png" alt="Poseidon X" className="h-7 dark:brightness-0 dark:invert" />
+    <img src="/logo.png" alt="Poseidon X" className={`h-7 dark:brightness-0 dark:invert ${collapsed ? "md:hidden" : ""}`} />
+    {collapsed && <img src="/favicon.png" alt="Poseidon X" className="hidden md:block h-8 dark:brightness-0 dark:invert" />}
   </Link>
 );
 
@@ -47,7 +51,7 @@ function ThemeButton() {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({ collapsed: c = false, onToggle }) {
   const { user, logout, refresh } = useAuth();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -101,11 +105,22 @@ export default function Navbar() {
     navigate("/login");
   };
 
-  // Mobile: top bar with a scrolling link strip. md+: fixed left sidebar.
+  const hideIfC = c ? "md:hidden" : "";
+
+  // Mobile: top bar with a scrolling link strip. md+: fixed left sidebar, collapsible to icons.
   return (
-    <aside className="flex flex-col gap-3 p-3 bg-neutral-100 dark:bg-neutral-950 md:fixed md:inset-y-0 md:left-0 md:w-60 md:p-4 md:gap-6">
-      <div className="flex items-center justify-between md:px-2 md:pt-2">
-        <Logo />
+    <aside className={`flex flex-col gap-3 p-3 bg-neutral-100 dark:bg-neutral-950 md:fixed md:inset-y-0 md:left-0 md:gap-6 ${c ? "md:w-16 md:px-2 md:py-4" : "md:w-60 md:p-4"}`}>
+      <div className={`flex items-center justify-between md:pt-2 ${c ? "md:flex-col md:gap-3" : "md:px-2"}`}>
+        <Logo collapsed={c} />
+        {onToggle && (
+          <button
+            onClick={onToggle}
+            title={c ? "Expand sidebar" : "Collapse sidebar"}
+            className="hidden md:block p-1.5 rounded-lg text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-800"
+          >
+            <Icon d={c ? ICONS.expand : ICONS.collapse} />
+          </button>
+        )}
         <div className="md:hidden flex items-center gap-1">
           <ThemeButton />
           <button onClick={handleLogout} title="Logout" className="p-2 text-neutral-500 hover:text-red-500">
@@ -116,26 +131,29 @@ export default function Navbar() {
 
       {user.approved && (
         <div className="flex flex-col gap-1">
-          <p className="hidden md:block px-3 mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+          <p className={`hidden md:block px-3 mb-1 ${hideIfC} text-[0.6875rem] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500`}>
             Main menu
           </p>
           <nav className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-            <NavLink to="/projects" className={item}>
-              <Icon d={ICONS.folder} />Projects
+            <NavLink to="/projects" title="Projects" className={item(c)}>
+              <Icon d={ICONS.folder} /><span className={hideIfC}>Projects</span>
               {projects.length > 0 && (
-                <span className="ml-auto min-w-6 px-2 rounded-full bg-accent text-white text-[0.6875rem] font-semibold text-center">{projects.length}</span>
+                <span className={`${hideIfC} ml-auto min-w-6 px-2 rounded-full bg-accent text-white text-[0.6875rem] font-semibold text-center`}>{projects.length}</span>
               )}
             </NavLink>
             {/* Project tree (desktop only): each item draws its own rounded elbow off the rail,
                 and the rail continues below it unless it is the last; the active elbow turns blue. */}
             {projects.length > 0 && (
-              <div className="hidden md:flex flex-col gap-1 ml-5 py-1 max-h-80 overflow-y-auto">
+              <div className={`hidden md:flex flex-col gap-1 py-1 overflow-y-auto ${c ? "items-center max-h-[60vh]" : "ml-5 max-h-80"}`}>
                 {projects.map((p) => (
                   <NavLink
                     key={p.id}
                     to={`/projects/${p.id}`}
+                    title={p.name}
                     className={({ isActive }) =>
-                      `relative flex items-center gap-3 py-2 pl-6 pr-2 text-sm
+                      c
+                        ? `p-1.5 rounded-lg ${isActive ? "ring-2 ring-accent" : "hover:bg-neutral-200 dark:hover:bg-neutral-800"}`
+                        : `relative flex items-center gap-3 py-2 pl-6 pr-2 text-sm
                        before:absolute before:left-0 before:top-0 before:h-1/2 before:w-4 before:border-l before:border-b before:rounded-bl-lg
                        not-last:after:absolute not-last:after:left-0 not-last:after:top-1/2 not-last:after:-bottom-1 not-last:after:border-l not-last:after:border-neutral-300 dark:not-last:after:border-neutral-700 ${
                         isActive
@@ -145,20 +163,20 @@ export default function Navbar() {
                     }
                   >
                     <ProjectIcon name={p.name} src={p.icon} className="w-6 h-6 text-[0.625rem]" />
-                    <span className="truncate">{p.name}</span>
+                    {!c && <span className="truncate">{p.name}</span>}
                   </NavLink>
                 ))}
               </div>
             )}
             {user.role === "admin" && (
-              <NavLink to="/users" className={item}><Icon d={ICONS.team} />Team</NavLink>
+              <NavLink to="/users" title="Team" className={item(c)}><Icon d={ICONS.team} /><span className={hideIfC}>Team</span></NavLink>
             )}
-            <NavLink to="/connect" className={item}><Icon d={ICONS.connect} />Connect Claude</NavLink>
+            <NavLink to="/connect" title="Connect Claude" className={item(c)}><Icon d={ICONS.connect} /><span className={hideIfC}>Connect Claude</span></NavLink>
           </nav>
         </div>
       )}
 
-      {user.approved && team.length > 0 && (
+      {user.approved && team.length > 0 && !c && (
         <div className="hidden md:flex flex-col gap-1 min-h-0">
           <p className="px-3 mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
             Core team
@@ -179,12 +197,12 @@ export default function Navbar() {
         </div>
       )}
 
-      <div className="hidden md:flex mt-auto items-center gap-3 p-2 rounded-xl">
+      <div className={`hidden md:flex mt-auto items-center gap-3 rounded-xl ${c ? "flex-col p-0" : "p-2"}`}>
         <label title="Change your picture" className="cursor-pointer hover:opacity-80">
           <Avatar name={user.name} src={user.profile_picture} className="w-9 h-9 text-xs" />
           <input type="file" accept="image/*" hidden onChange={changePicture} />
         </label>
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${hideIfC}`}>
           <p className="text-sm font-semibold truncate text-black dark:text-white">{user.name}</p>
           <p className="text-xs text-neutral-500 capitalize">{user.role}</p>
         </div>
