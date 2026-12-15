@@ -5,11 +5,10 @@ import { ProjectDetails } from "./project";
 const Cubes = () => <span className="cubes" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round">
   <path d="M12 2.5 16 4.7v4.6L12 11.500 8 9.300V4.700zM8 4.700l4 2.200 4-2.200M12 6.900v4.600M7 12.500l4 2.200v4.600l-4 2.200-4-2.200v-4.600zM3 14.700l4 2.200 4-2.200M7 16.900v4.600M17 12.500l4 2.200v4.600l-4 2.200-4-2.200v-4.600zM13 14.700l4 2.200 4-2.200M17 16.900v4.600"/></svg></span>;
 const Arrow = () => <svg className="arrow" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>;
-const Tile = ({ name, line, owners, login, chip, arrow }) => <>
+const Tile = ({ name, line, owners, chip, arrow }) => <>
   <span className="tilehead"><Cubes /><span className="tiletext"><strong title={name}>{name}</strong><span className="muted" title={line}>{line}</span></span>{chip}{arrow && <Arrow />}</span>
   <span className="who">
   <span className="muted">{owners.length > 1 ? "Owners" : "Owner"}</span><span className="mails">{owners.map(o => <span key={o} title={o}>{o}</span>)}</span>
-  <span className="muted">Log in</span><span className="mails"><span title={login}>{login}</span></span>
   </span></>;
 export function Home() {
   const { state, mine, byId, info, setView } = useApp();
@@ -34,11 +33,11 @@ export function Home() {
   <div className="grid" id="cards">
     {projects.map(p => <Fragment key={p.ref}>
     <button className="tile" aria-expanded={open === p.ref} onClick={() => setOpen(open === p.ref ? "" : p.ref)}>
-      <Tile name={p.name + (p.branch ? " (branch)" : "")} line={[p.plan ? `${words(p.plan)} Plan` : "Plan unknown", info.get(p.ref)?.client || p.orgName].join(" · ")} owners={owners(p)} login={login(p)} chip={<StatusChip status={p.status}/>} arrow/>
+      <Tile name={p.name + (p.branch ? " (branch)" : "")} line={[p.plan ? `${words(p.plan)} Plan` : "Plan unknown", info.get(p.ref)?.client || p.orgName].join(" · ")} owners={owners(p)} chip={<StatusChip status={p.status}/>} arrow/>
     </button>
     {open === p.ref && <Expanded name={p.name}><ProjectDetails project={p}/></Expanded>}
     </Fragment>)}
-    {manual.map(m => <button key={m.id} className="tile" onClick={() => setView({ at: "manual", entry: m })}><Tile name={m.name} line={m.client || "No client recorded"} owners={[m.owner || "Not recorded"]} login={m.login || "Not recorded"} chip={<Chip kind="plain">By hand</Chip>}/></button>)}
+    {manual.map(m => <button key={m.id} className="tile" onClick={() => setView({ at: "manual", entry: m })}><Tile name={m.name} line={m.client || "No client recorded"} owners={[m.owner || "Not recorded"]} chip={<Chip kind="plain">By hand</Chip>}/></button>)}
   </div>
   {!projects.length && !manual.length && <p className="muted">Nothing matches these filters.</p>}
   </>;

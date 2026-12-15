@@ -24,5 +24,5 @@ export const Loading = () => <div role="status" aria-label="Loading your project
   <div className="tools"><Skeleton h={40}/></div>
   <div className="grid">{Array.from({ length: 6 }, (_, i) => <div className="tile" key={i}>
   <div className="tilehead"><span className="skeleton round"/><div className="tiletext"><Skeleton w="55%" h={16}/><Skeleton w="75%"/></div><Skeleton w={66} h={24}/></div>
-  <div className="who"><Skeleton w={44}/><Skeleton w="80%"/><Skeleton w={44}/><Skeleton w="70%"/></div></div>)}</div>
+  <div className="who"><Skeleton w={44}/><Skeleton w="80%"/></div></div>)}</div>
 </div>;

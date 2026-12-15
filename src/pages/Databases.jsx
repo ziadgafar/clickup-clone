@@ -24,7 +24,7 @@ export default function Databases() {
     <div className="sdb">
       <header className="head">
         <div className="title">
-          <img src="/databases.svg" alt="" width="27" height="48" />
+          <img src="/databases.svg" alt="" width="19" height="34" />
           <div>
             <h1>{project ? <><Link to="/databases">Databases</Link><span className="muted"> / </span>{project.name}{project.branch ? " (branch)" : ""} <StatusChip status={project.status} /></> : "Databases"}</h1>
             {state && mine
