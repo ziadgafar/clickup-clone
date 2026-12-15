@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Tasks from "./pages/Tasks";
 import Users from "./pages/Users";
+import Databases from "./pages/Databases";
 import ConnectClaude from "./pages/ConnectClaude";
 import Layout from "./components/Layout";
 import Landing from "./pages/Landing";
@@ -67,6 +68,14 @@ export default function App() {
               }
             />
             <Route path="/skills" element={<Navigate to="/projects?view=overview" />} />
+            <Route
+              path="/databases/:ref?"
+              element={
+                <ProtectedRoute>
+                  <Databases />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/connect"
               element={

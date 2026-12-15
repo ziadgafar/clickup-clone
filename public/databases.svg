@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-.5 0 35 63.500">
+  <style>.t{fill:#fff}@media(prefers-color-scheme:light){.t{fill:#18181b}}</style>
+  <defs><linearGradient id="g" x1="53.974" y1="54.974" x2="94.163" y2="71.829" gradientUnits="userSpaceOnUse"><stop stop-color="#249361"/><stop offset="1" stop-color="#3ecf8e"/></linearGradient></defs>
+  <path class="t" fill-rule="evenodd" transform="translate(-6.940 15.100) scale(.0496 .0493)" d="M250 110 140 390l232 310L175 965h160l140-165 130 165h170L585 700l240-305L710 110l-45 290-190 205-190-215zM475 610l70 62-70 73-60-73zM475 5l75 195-48-20 28 330-55 65-57-65 27-330-48 20z"/>
+  <g transform="translate(16.680 16.453) rotate(-62.25) scale(0.2953) translate(-54.500 -56.500)"><path fill="url(#g)" d="M63.708 110.284c-2.860 3.601-8.658 1.628-8.727-2.970l-1.007-67.251h45.220c8.190 0 12.758 9.460 7.665 15.875z"/><path fill="#3ecf8e" d="M45.317 2.071c2.860-3.601 8.657-1.628 8.726 2.970l.442 67.251H9.831c-8.190 0-12.759-9.460-7.665-15.875z"/></g>
+</svg>

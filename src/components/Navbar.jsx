@@ -12,6 +12,7 @@ const Icon = ({ d, className = "size-5" }) => (
   </svg>
 );
 const ICONS = {
+  database: "M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125",
   folder: "M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z",
   team: "M15 19.1a9.4 9.4 0 0 0 3.8.8 9 9 0 0 0 2.2-.3 3 3 0 0 0-5.5-1.6M15 19.1v0a6 6 0 0 0-12 0M12 6.4a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 0 1 6.8 0zm8.3 2.2a2.6 2.6 0 1 1-5.3 0 2.6 2.6 0 0 1 5.3 0z",
   connect: "M13.2 8.8a4.5 4.5 0 0 1 1.2 7.2l-4.5 4.5a4.5 4.5 0 0 1-6.4-6.4l1.8-1.8m13.4-.6 1.8-1.8a4.5 4.5 0 0 0-6.4-6.4l-4.5 4.5a4.5 4.5 0 0 0 1.2 7.2",
@@ -170,6 +171,7 @@ export default function Navbar({ collapsed: c = false, onToggle }) {
             {user.role === "admin" && (
               <NavLink to="/users" title="Team" className={item(c)}><Icon d={ICONS.team} /><span className={hideIfC}>Team</span></NavLink>
             )}
+            <NavLink to="/databases" title="Databases" className={item(c)}><Icon d={ICONS.database} /><span className={hideIfC}>Databases</span></NavLink>
             <NavLink to="/connect" title="Connect Claude" className={item(c)}><Icon d={ICONS.connect} /><span className={hideIfC}>Connect Claude</span></NavLink>
           </nav>
         </div>

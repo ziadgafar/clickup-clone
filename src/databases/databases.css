@@ -1,0 +1,67 @@
+/* The Databases page only. Sizes are in rem, so it follows the app's 80% scale. */
+@keyframes sdb-pulse { 50% { opacity: 0.45; } }
+.sdb{color-scheme:light;
+--surface:light-dark(#fff,var(--color-neutral-800));--fg:light-dark(var(--color-black),var(--color-white));
+--muted:light-dark(var(--color-neutral-500),var(--color-neutral-400));--default:light-dark(var(--color-neutral-100),var(--color-neutral-700));
+--line:light-dark(var(--color-neutral-200),var(--color-neutral-700));--segment:light-dark(#fff,var(--color-neutral-600));
+--accent:var(--color-accent);--accent-text:light-dark(#1d63c0,#7db2f5);
+--ok:light-dark(oklch(.48 .13 150.81),oklch(.8 .17 150.81));--warn:light-dark(oklch(.5 .11 65),oklch(.82 .139 76.34));--bad:light-dark(oklch(.52 .2 25.74),oklch(.74 .16 24.63));
+--shadow:0 0 0 1px light-dark(#0000000f,#ffffff14);
+color:var(--fg);font-size:.9375rem;line-height:1.5;font-variant-numeric:tabular-nums;
+h1,h2,h3,p{margin:0}h1{font-size:1.5rem;font-weight:600;line-height:1.33}h1 a{color:var(--muted);font-weight:500;text-decoration:none}h1 a:hover{color:var(--fg)}h1 .chip{vertical-align:middle;margin-left:.25rem}h2{font-weight:700}
+.muted{color:var(--muted)}.small{font-size:0.8125rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.title{display:flex;align-items:center;gap:.75rem;min-width:0}.title>img{flex:none}.actions{display:flex;gap:0.5rem;flex-wrap:wrap}
+.note{--c:var(--warn);background:color-mix(in oklch,var(--c) 12%,transparent);border-radius:0.875rem;padding:0.625rem 0.875rem;margin-top:0.875rem;font-size:0.875rem;overflow-wrap:anywhere}.note.bad{--c:var(--bad)}
+.empty{padding:3rem 1.5rem;text-align:center}.empty p{margin:0.375rem auto 1.125rem;max-width:52ch}
+form{display:grid;gap:0.875rem}label{display:grid;gap:0.3125rem;font-weight:500;font-size:0.875rem}form input,form select,textarea{width:100%;background:var(--default);box-shadow:none;font-weight:400}
+textarea{border:0;border-radius:0.75rem;padding:0.625rem 0.875rem;font:inherit;color:inherit;min-height:5.25rem;resize:vertical}
+.list{list-style:none;margin:0;padding:0}.list li{padding:0.625rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.list li:last-child{border:0}
+.between{display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap}a{color:var(--accent-text)}details summary{cursor:pointer;font-weight:500}
+[aria-busy=true]{opacity:.6}
+.tools{display:flex;gap:0.625rem;flex-wrap:wrap;margin:1.5rem 0 1rem}
+input,select{white-space:nowrap;border:1px solid var(--line);border-radius:.5rem;height:2.5rem;padding:0 .75rem;font-size:.875rem;background:light-dark(#fff,var(--color-neutral-900))}
+.tools input{flex:1 1 15rem;min-width:0}input::placeholder{color:var(--muted);opacity:1}
+.seg{display:flex;background:var(--default);padding:0.1875rem;border-radius:.5rem;gap:2px;max-width:100%;flex-wrap:wrap}dialog .seg{width:fit-content}dialog .seg button{padding:0 0.6875rem}
+.seg button{border:0;background:none;height:2rem;padding:0 0.875rem;border-radius:.375rem;font-size:.875rem;font-weight:500;color:var(--muted);white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--segment);color:var(--fg);box-shadow:var(--shadow)}
+.card{background:var(--surface);border-radius:1.25rem;box-shadow:var(--shadow);overflow-x:auto}
+.name{border:0;background:none;padding:0;font-weight:600;text-align:left}.name:hover{color:var(--accent-text)}
+.chip{display:inline-block;border-radius:99px;padding:2px 0.625rem;font-size:0.8125rem;font-weight:500;white-space:nowrap;color:var(--c);background:color-mix(in oklch,var(--c) 13%,transparent)}
+.ok{--c:var(--ok)}.warn{--c:var(--warn)}.bad{--c:var(--bad)}.plain{--c:var(--muted)}
+/* Same look as the buttons in pages/Tasks.jsx */
+.btn{border:1px solid var(--line);border-radius:.5rem;height:2.5rem;padding:0 1rem;font-size:.875rem;font-weight:600;color:light-dark(var(--color-neutral-600),var(--color-neutral-200));white-space:nowrap;transition:all .15s}
+.btn:hover{background:light-dark(var(--color-neutral-100),var(--color-neutral-800))}.login .btn:not(.primary):hover,dialog .btn:not(.primary):hover{background:var(--segment)}
+.btn.icon{display:grid;place-items:center;width:2.5rem;padding:0}.btn.icon svg{width:1rem;height:1rem}.btn.icon[aria-busy=true] svg{animation:btn-spin .8s linear infinite}
+.btn.primary{background:var(--accent);border-color:transparent;color:#fff;font-weight:700}.btn.primary:hover{filter:brightness(.95)}
+.link{display:inline-flex;align-items:center;text-decoration:none}form h3{margin:0.625rem 0 -4px;font-size:1.0625rem}ol{margin:0;padding-left:1.375rem;list-style:decimal}ol li{padding:0.1875rem 0}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+dialog{border:0;padding:0;margin:0.75rem 0.75rem 0.75rem auto;width:min(35rem,calc(100vw - 1.5rem));height:calc(100dvh - 1.5rem);max-height:none;border-radius:1.5rem;background:var(--surface);color:var(--fg)}
+dialog::backdrop{background:#0006}
+.in{padding:1.625rem}.top{display:flex;justify-content:space-between;gap:1rem;align-items:start;margin-bottom:1.25rem}
+h2{font-size:1.4375rem;line-height:1.25}h3{font-size:0.9375rem;font-weight:600;margin:1.5rem 0 0.25rem}
+.login{background:var(--default);border-radius:1rem;padding:1rem;display:flex;justify-content:space-between;align-items:center;gap:0.875rem;flex-wrap:wrap;margin-bottom:1.25rem}
+dl{margin:0}.kv{display:flex;justify-content:space-between;gap:1.25rem;padding:0.625rem 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}dt{color:var(--muted)}dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+
+a.primary{color:#fff}
+@media(max-width:520px){.tools select{flex:1}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20rem,100%),1fr));gap:1rem}
+.tile{display:grid;align-content:start;gap:0.875rem;text-align:left;padding:1rem;border:1px solid var(--line);border-radius:0.875rem;background:var(--surface);color:inherit;text-decoration:none;min-width:0;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--muted);background:color-mix(in oklch,var(--default) 45%,var(--surface))}
+.tilehead{display:flex;align-items:center;gap:0.75rem;min-width:0}.tiletext{display:grid;gap:1px;flex:1;min-width:0;font-size:0.8125rem}.tiletext>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tiletext strong{font-size:0.9375rem;font-weight:600}
+.who{display:grid;grid-template-columns:3.25rem minmax(0,1fr);gap:0.375rem 0.625rem;padding-top:0.75rem;border-top:1px solid var(--line);font-size:0.8125rem}.mails{display:grid;gap:2px;min-width:0}.mails>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cubes{flex:none;display:grid;place-items:center;width:2.375rem;height:2.375rem;border-radius:50%;border:1px solid var(--line);color:var(--muted)}
+.head{margin-bottom:1.25rem}.foot{margin-top:1.75rem}
+.blocks{columns:2;column-gap:1rem}.block{padding:1.25rem 1.375rem;margin-bottom:1rem;break-inside:avoid}.block h2{font-size:1.0625rem;margin-bottom:0.375rem}.block form{margin-top:0.625rem}
+@media(max-width:860px){.blocks{columns:1}}@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+.grid{grid-auto-flow:dense;align-items:stretch}.tile{font:inherit;cursor:pointer}.tile[aria-expanded=true]{border-color:var(--accent)}
+.arrow{flex:none;color:var(--muted);transition:transform .15s}[aria-expanded=true] .arrow{transform:rotate(180deg)}
+.expand{grid-column:1/-1;border:1px solid var(--accent);border-radius:1.125rem;padding:1.125rem;min-width:0}.expand .login{margin-bottom:1rem}.expand>.block{margin:1rem 0 0}
+@media(max-width:520px){.expand{padding:0.75rem}}@media(prefers-reduced-motion:reduce){.arrow{transition:none}}
+.chips{display:inline-flex;gap:0.375rem;flex-wrap:wrap;justify-content:flex-end}.plainlist{list-style:disc;margin:0.5rem 0 0;padding-left:1.25rem;font-size:0.8125rem;color:var(--muted);max-height:20rem;overflow:auto}
+.skeleton{display:block;max-width:100%;border-radius:0.5rem;background:var(--default);animation:sdb-pulse 1.4s ease-in-out infinite}.skeleton.round{flex:none;width:2.375rem;height:2.375rem;border-radius:50%}.loading{display:inline-block}
+div.tile{cursor:default;pointer-events:none}.tiletext .skeleton{margin:2px 0}@media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
+}
+@media(prefers-reduced-motion:reduce){.sdb .btn.icon svg{animation:none!important}}
+.dark .sdb{color-scheme:dark}
