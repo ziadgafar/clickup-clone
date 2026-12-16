@@ -1,19 +1,45 @@
 import { useState, useEffect } from "react";
 import { supabase, q } from "../supabase";
-import { COLUMN_LABELS } from "./columns";
+import Avatar from "./Avatar";
+import { COLUMN_LABELS, COLUMN_DOTS } from "./columns";
 
 const when = (d) => new Date(d).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
-function describe({ field, old_value: from, new_value: to }) {
+const PRIORITY_DOTS = { low: "bg-green-400", medium: "bg-yellow-400", high: "bg-red-400" };
+
+function Chip({ dot, children }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-700 text-neutral-700 dark:text-neutral-200">
+      <span className={`w-2 h-2 rounded-full ${dot ?? "bg-neutral-400"}`} />
+      {children}
+    </span>
+  );
+}
+
+const Status = ({ value }) => <Chip dot={COLUMN_DOTS[value]}>{COLUMN_LABELS[value] ?? value}</Chip>;
+const Priority = ({ value }) => <Chip dot={PRIORITY_DOTS[value]}><span className="capitalize">{value}</span></Chip>;
+const Arrow = () => <span role="img" aria-label="to" className="text-neutral-400">→</span>;
+
+function Person({ name, pictures }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 font-bold text-black dark:text-white">
+      <Avatar name={name} src={pictures[name]} className="w-5 h-5 text-[0.5625rem]" />
+      {name}
+    </span>
+  );
+}
+
+function Action({ row: { field, old_value: from, new_value: to }, pictures }) {
   switch (field) {
     case "created": return "created this task";
-    case "created_by": return `set the creator to ${to}`;
+    case "created_by": return <>set the creator to <Person name={to} pictures={pictures} /></>;
     case "assigned_to":
-      if (!to) return `unassigned ${from}`;
-      return from ? `reassigned this from ${from} to ${to}` : `assigned this to ${to}`;
-    case "status": return `moved this from ${COLUMN_LABELS[from] ?? from} to ${COLUMN_LABELS[to] ?? to}`;
-    case "priority": return `changed priority from ${from} to ${to}`;
-    case "title": return `renamed this from "${from}" to "${to}"`;
+      if (!to) return <>unassigned <Person name={from} pictures={pictures} /></>;
+      if (!from) return <>assigned <Person name={to} pictures={pictures} /></>;
+      return <>reassigned <Person name={from} pictures={pictures} /> <Arrow /> <Person name={to} pictures={pictures} /></>;
+    case "status": return <>moved <Status value={from} /> <Arrow /> <Status value={to} /></>;
+    case "priority": return <>changed priority <Priority value={from} /> <Arrow /> <Priority value={to} /></>;
+    case "title": return <span className="min-w-0 break-words">renamed this from &ldquo;{from}&rdquo; to &ldquo;{to}&rdquo;</span>;
     case "archived": return to === "true" ? "archived this task" : "restored this task";
     case "learned": return "edited what was learned";
     default: return `edited the ${field}`;
@@ -21,7 +47,7 @@ function describe({ field, old_value: from, new_value: to }) {
 }
 
 // Rows come from a database trigger (see supabase/010_task_history.sql).
-export default function TaskHistory({ taskId }) {
+export default function TaskHistory({ taskId, users }) {
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
 
@@ -30,6 +56,10 @@ export default function TaskHistory({ taskId }) {
       .then(setRows)
       .catch(() => setFailed(true));
   }, [taskId]);
+
+  // ponytail: pictures matched by name, since history stores names. Renamed or deleted members show initials;
+  // two members with the same name would share a picture. Store the person's id in task_history if that matters.
+  const pictures = Object.fromEntries(users.map((u) => [u.name, u.profile_picture]));
 
   // An admin may credit someone else as creator; the newest credit wins.
   const credited = rows?.find((r) => r.field === "created_by")?.new_value;
@@ -44,20 +74,27 @@ export default function TaskHistory({ taskId }) {
       {failed && <p className="text-sm text-neutral-400">Could not load history.</p>}
       {rows && (
         <>
-          <p className="flex flex-wrap gap-x-4 mb-3 text-sm text-neutral-500 dark:text-neutral-400">
-            <span><b>Created by:</b> {creator ?? "Unknown"}</span>
-            {lastAssign?.new_value && <span><b>Assigned by:</b> {lastAssign.actor_name ?? "Unknown"}</span>}
-          </p>
-          <ul className="flex flex-col gap-2 max-h-64 overflow-y-auto">
+          <div className="flex flex-wrap gap-x-6 gap-y-2 mb-4 text-sm text-neutral-500 dark:text-neutral-400">
+            <span className="inline-flex items-center gap-2">Created by <Person name={creator ?? "Unknown"} pictures={pictures} /></span>
+            {lastAssign?.new_value && (
+              <span className="inline-flex items-center gap-2">Assigned by <Person name={lastAssign.actor_name ?? "Unknown"} pictures={pictures} /></span>
+            )}
+          </div>
+          <ol className="max-h-80 overflow-y-auto">
             {rows.map((r) => (
-              <li key={r.id} className="flex items-baseline justify-between gap-3 text-sm text-neutral-600 dark:text-neutral-300">
-                <span className="min-w-0 break-words">
-                  <b className="text-black dark:text-white">{r.actor_name ?? "Unknown"}</b> {describe(r)}
-                </span>
-                <time dateTime={r.created_at} className="shrink-0 text-xs text-neutral-400">{when(r.created_at)}</time>
+              <li key={r.id} className="group relative flex gap-3 pb-4 last:pb-0">
+                <span aria-hidden="true" className="absolute left-3.5 top-7 bottom-0 w-px bg-neutral-200 dark:bg-neutral-700 group-last:hidden" />
+                <Avatar name={r.actor_name ?? "Unknown"} src={pictures[r.actor_name]} className="w-7 h-7 text-[0.6875rem]" />
+                <div className="min-w-0 pt-1">
+                  <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-neutral-600 dark:text-neutral-300">
+                    <b className="text-black dark:text-white">{r.actor_name ?? "Unknown"}</b>
+                    <Action row={r} pictures={pictures} />
+                  </div>
+                  <time dateTime={r.created_at} className="text-xs text-neutral-400">{when(r.created_at)}</time>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
         </>
       )}
     </div>

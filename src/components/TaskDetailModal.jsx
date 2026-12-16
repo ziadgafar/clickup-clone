@@ -446,7 +446,7 @@ export default function TaskDetailModal({
             </div>
           </div>
 
-          <TaskHistory taskId={task.id} />
+          <TaskHistory taskId={task.id} users={users} />
         </div>
       </div>
     </div>
