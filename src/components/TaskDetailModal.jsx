@@ -2,7 +2,20 @@ import { useState, useEffect } from "react";
 import { supabase, q, setTaskTags, toSkills, removeTaskImages } from "../supabase";
 import { useAuth } from "../context/AuthContext";
 import TaskImages from "./TaskImages";
+import TaskChecklist from "./TaskChecklist";
+import { useLive } from "../live";
 import TaskHistory from "./TaskHistory";
+
+const toForm = (task) => ({
+  title: task.title,
+  description: task.description || "",
+  status: task.status,
+  priority: task.priority,
+  assigned_to: task.assigned_to || "",
+  created_by: task.created_by || "",
+  tags: task.tags?.map((t) => t.id) || [],
+  skills: (task.skills ?? []).join(", "),
+});
 
 export default function TaskDetailModal({
   task,
@@ -15,16 +28,15 @@ export default function TaskDetailModal({
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
   const [isEditing, setIsEditing] = useState(false);
-  const [form, setForm] = useState({
-    title: task.title,
-    description: task.description || "",
-    status: task.status,
-    priority: task.priority,
-    assigned_to: task.assigned_to || "",
-    created_by: task.created_by || "",
-    tags: task.tags?.map((t) => t.id) || [],
-    skills: (task.skills ?? []).join(", "),
-  });
+  const [form, setForm] = useState(() => toForm(task));
+  const [before, setBefore] = useState(form); // what the form showed when editing started
+
+  const startEditing = () => {
+    const now = toForm(task);
+    setForm(now);
+    setBefore(now);
+    setIsEditing(true);
+  };
 
   useEffect(() => {
     q(supabase.from("profiles").select("*").order("name"))
@@ -47,9 +59,10 @@ export default function TaskDetailModal({
       );
       setComments(rows.map((c) => ({ ...c, user_name: c.profiles?.name })));
     } catch {
-      setComments([]);
+      // keep what is on screen
     }
   };
+  useLive(["comments"], fetchComments);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -67,19 +80,13 @@ export default function TaskDetailModal({
 
   const handleSave = async () => {
     try {
-      const { tags, created_by, ...fields } = form;
-      await q(
-        supabase
-          .from("tasks")
-          .update({
-            ...fields,
-            assigned_to: form.assigned_to || null,
-            skills: toSkills(form.skills),
-            ...(user.role === "admin" && created_by && { created_by }),
-          })
-          .eq("id", task.id),
-      );
-      await setTaskTags(task.id, tags);
+      // Send only what this person changed, so a teammate's change made meanwhile is not undone.
+      const changed = Object.fromEntries(Object.entries(form).filter(([k, v]) => `${v}` !== `${before[k]}`));
+      const { tags, ...fields } = changed;
+      if ("assigned_to" in fields) fields.assigned_to ||= null;
+      if ("skills" in fields) fields.skills = toSkills(fields.skills);
+      if (Object.keys(fields).length) await q(supabase.from("tasks").update(fields).eq("id", task.id));
+      if (tags) await setTaskTags(task.id, tags);
       onUpdated();
       setIsEditing(false);
     } catch (err) {
@@ -166,7 +173,7 @@ export default function TaskDetailModal({
             </span>
           </div>
           <div className="flex items-center gap-5">
-            {!isEditing && (
+            {!isEditing && !task.archived && (
               <button
                 onClick={handleArchive}
                 className="px-2 py-1 text-xs font-bold border border-neutral-200 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition-all cursor-pointer"
@@ -184,7 +191,7 @@ export default function TaskDetailModal({
             )}
             {!isEditing && (
               <button
-                onClick={() => setIsEditing(true)}
+                onClick={startEditing}
                 className="flex-1 px-2 py-1 text-xs font-bold border border-neutral-200 dark:border-neutral-600 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-700 text-neutral-600 dark:text-neutral-300 transition-all cursor-pointer"
               >
                 Edit
@@ -384,6 +391,8 @@ export default function TaskDetailModal({
               </div>
             </div>
           )}
+
+          <TaskChecklist taskId={task.id} />
 
           <TaskImages taskId={task.id} />
 

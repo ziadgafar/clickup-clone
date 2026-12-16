@@ -1,6 +1,7 @@
 // node scripts/mcp.check.js — offline check of the MCP JSON-RPC layer with a fake Supabase client.
 import assert from "node:assert/strict";
 import { rpc } from "../api/mcp.js";
+import { likeAnywhere } from "../src/like.js";
 
 // Fake query builder: every chained call returns itself; awaiting pops the next canned result for that table.
 function fakeDb(results) {
@@ -108,3 +109,11 @@ const si = await call("set_project_icon", { project_id: 3, data: Buffer.from([0x
 assert.equal(si.result.isError, undefined, si.result.content[0].text);
 assert.match(ic.calls.find(([t, m]) => t === "projects" && m === "update")[2].icon, /^https:\/\/cdn\/projects\/3\/icon\.jpg\?v=\d+$/);
 console.log("image tools check ok");
+
+// checklist tools; search text is matched literally
+const cl = fakeDb({ checklist_items: [{ data: [{ id: 1 }, { id: 2 }] }, { data: [] }] });
+await call("add_checklist_items", { task_id: 5, items: ["a", "b"] }, cl);
+assert.deepEqual(cl.calls.find(([, m]) => m === "insert")[2], [{ task_id: 5, text: "a" }, { task_id: 5, text: "b" }]);
+assert.match((await call("set_checklist_item", { item_id: 9, done: true }, cl)).result.content[0].text, /item 9 not found/);
+assert.equal(likeAnywhere('50%,"x"'), String.raw`"%50\\%,\"x\"%"`);
+console.log("checklist check ok");

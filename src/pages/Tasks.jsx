@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { supabase, q, uploadIcon, imagesOnly } from "../supabase";
+import { useLive } from "../live";
 import { useAuth } from "../context/AuthContext";
 import KanbanBoard from "../components/KanbanBoard";
 import AssigneePicker from "../components/AssigneePicker";
+import TaskDetailModal from "../components/TaskDetailModal";
 import CreateTaskModal from "../components/CreateTaskModal";
 import CreateProjectModal from "../components/CreateProjectModal";
 import EditProjectModal from "../components/EditProjectModal";
@@ -44,6 +46,15 @@ export default function Tasks() {
     setParams(next, { replace: true });
   };
 
+  // The open task is in the URL too, so search and shared links can open it.
+  const openTask = [...tasks, ...archived].find((t) => String(t.id) === params.get("task"));
+  const setOpenTask = (taskId) => {
+    const next = new URLSearchParams(params);
+    if (taskId) next.set("task", taskId);
+    else next.delete("task");
+    setParams(next, { replace: !taskId });
+  };
+
   const project = projects.find((p) => String(p.id) === id);
   const canManage = user.role === "admin" || user.role === "manager";
 
@@ -52,12 +63,14 @@ export default function Tasks() {
       .then(setProjects)
       .catch(() => setProjects([]));
 
+  const lastFetch = useRef(0);
   const fetchTasks = async () => {
+    const mine = ++lastFetch.current;
     try {
       let query = supabase
         .from("tasks")
         .select(
-          "*, assignee:profiles!tasks_assigned_to_fkey(name, profile_picture), tags(id, name), project:projects(name)",
+          "*, assignee:profiles!tasks_assigned_to_fkey(name, profile_picture), tags(id, name), checklist:checklist_items(done), project:projects(name)",
         )
         .order("id");
       if (id) query = query.eq("project_id", id);
@@ -67,10 +80,12 @@ export default function Tasks() {
         assignee_picture: t.assignee?.profile_picture,
         project: id ? null : t.project?.name, // label cards only when mixing projects
       }));
+      if (mine !== lastFetch.current) return; // a newer fetch is on its way
       setTasks(rows.filter((t) => !t.archived));
       setArchived(rows.filter((t) => t.archived));
     } catch {
-      setTasks([]);
+      // Keep the board through a failed live refresh, but never show another project's tasks.
+      if (id) setTasks((all) => all.filter((t) => String(t.project_id) === id));
     } finally {
       setLoading(false);
     }
@@ -86,6 +101,7 @@ export default function Tasks() {
   useEffect(() => {
     fetchTasks();
   }, [id]);
+  useLive(["tasks", "task_tags", "checklist_items"], fetchTasks);
 
   const changeIcon = async (e) => {
     const [file] = imagesOnly(e.target.files);
@@ -307,7 +323,7 @@ export default function Tasks() {
           tasks={tasks}
           visible={visible}
           onTasksChange={setTasks}
-          onRefresh={fetchTasks}
+          onOpen={setOpenTask}
         />
       )}
 
@@ -353,6 +369,17 @@ export default function Tasks() {
       </>
       )}
 
+      {openTask && (
+        <TaskDetailModal
+          key={openTask.id}
+          task={openTask}
+          onClose={() => setOpenTask(null)}
+          onUpdated={() => {
+            fetchTasks();
+            setOpenTask(null);
+          }}
+        />
+      )}
       {modal === "task" && (
         <CreateTaskModal
           onClose={() => setModal(null)}

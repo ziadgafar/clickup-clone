@@ -53,7 +53,7 @@ const TOOLS = [
   },
   {
     name: "get_task",
-    description: "Get one task with its comments, its history (who created, assigned, moved and edited it) and its attached images (screenshots, mockups) as image content.",
+    description: "Get one task with its comments, its checklist, its history (who created, assigned, moved and edited it) and its attached images (screenshots, mockups) as image content.",
     inputSchema: { type: "object", properties: { task_id: { type: "integer" } }, required: ["task_id"] },
   },
   {
@@ -95,6 +95,24 @@ const TOOLS = [
         archived: { type: "boolean", description: "true hides the task from the board; false restores it" },
       },
       required: ["task_id"],
+    },
+  },
+  {
+    name: "add_checklist_items",
+    description: "Add steps to a task's checklist. Use it to break a task into small steps.",
+    inputSchema: {
+      type: "object",
+      properties: { task_id: { type: "integer" }, items: { type: "array", items: { type: "string" }, minItems: 1 } },
+      required: ["task_id", "items"],
+    },
+  },
+  {
+    name: "set_checklist_item",
+    description: "Tick (done true) or untick a checklist step. Item ids come from get_task's checklist.",
+    inputSchema: {
+      type: "object",
+      properties: { item_id: { type: "integer" }, done: { type: "boolean" } },
+      required: ["item_id", "done"],
     },
   },
   {
@@ -214,9 +232,10 @@ const handlers = {
     const task = await q(
       db
         .from("tasks")
-        .select(`${TASK_COLS}, comments(content, created_at, author:profiles(name)), history:task_history(actor_name, field, old_value, new_value, created_at)`)
+        .select(`${TASK_COLS}, comments(content, created_at, author:profiles(name)), checklist:checklist_items(id, text, done), history:task_history(actor_name, field, old_value, new_value, created_at)`)
         .eq("id", a.task_id)
         .order("id", { referencedTable: "history" })
+        .order("id", { referencedTable: "checklist" })
         .single(),
     );
     const files = (await q(db.storage.from(BUCKET).list(`${a.task_id}`, { sortBy: { column: "name", order: "asc" } }))).filter((f) => !f.name.startsWith("."));
@@ -296,6 +315,15 @@ const handlers = {
     if (a.project_id) query = query.eq("project_id", a.project_id);
     if (a.mine) query = query.eq("assigned_to", userId);
     return summarizeSkills(await q(query));
+  },
+
+  add_checklist_items: (db, a) =>
+    q(db.from("checklist_items").insert(a.items.map((text) => ({ task_id: a.task_id, text }))).select("id, text, done")),
+
+  set_checklist_item: async (db, a) => {
+    const rows = await q(db.from("checklist_items").update({ done: a.done }).eq("id", a.item_id).select("id, task_id, text, done"));
+    if (!rows.length) throw new Error(`Checklist item ${a.item_id} not found`);
+    return rows[0];
   },
 
   add_comment: (db, a, userId) =>

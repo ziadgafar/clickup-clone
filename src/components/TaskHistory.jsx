@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase, q } from "../supabase";
+import { useLive } from "../live";
 import Avatar from "./Avatar";
 import { COLUMN_LABELS, COLUMN_DOTS } from "./columns";
 
@@ -29,6 +30,8 @@ function Person({ name, pictures }) {
   );
 }
 
+const Step = ({ text, children }) => <span className="min-w-0 break-words">{children} &ldquo;{text}&rdquo;</span>;
+
 function Action({ row: { field, old_value: from, new_value: to }, pictures }) {
   switch (field) {
     case "created": return "created this task";
@@ -41,6 +44,10 @@ function Action({ row: { field, old_value: from, new_value: to }, pictures }) {
     case "priority": return <>changed priority <Priority value={from} /> <Arrow /> <Priority value={to} /></>;
     case "title": return <span className="min-w-0 break-words">renamed this from &ldquo;{from}&rdquo; to &ldquo;{to}&rdquo;</span>;
     case "archived": return to === "true" ? "archived this task" : "restored this task";
+    case "checklist_added": return <Step text={to}>added step</Step>;
+    case "checklist_done": return <Step text={to}>ticked</Step>;
+    case "checklist_reopened": return <Step text={to}>unticked</Step>;
+    case "checklist_removed": return <Step text={to}>removed step</Step>;
     case "learned": return "edited what was learned";
     default: return `edited the ${field}`;
   }
@@ -51,11 +58,20 @@ export default function TaskHistory({ taskId, users }) {
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
 
+  const load = useCallback(
+    () =>
+      q(supabase.from("task_history").select("*").eq("task_id", taskId).order("id", { ascending: false }))
+        .then((r) => {
+          setRows(r);
+          setFailed(false);
+        })
+        .catch(() => setFailed(true)),
+    [taskId],
+  );
   useEffect(() => {
-    q(supabase.from("task_history").select("*").eq("task_id", taskId).order("id", { ascending: false }))
-      .then(setRows)
-      .catch(() => setFailed(true));
-  }, [taskId]);
+    load();
+  }, [load]);
+  useLive(["task_history"], load);
 
   // ponytail: pictures matched by name, since history stores names. Renamed or deleted members show initials;
   // two members with the same name would share a picture. Store the person's id in task_history if that matters.
@@ -71,7 +87,7 @@ export default function TaskHistory({ taskId, users }) {
       <h3 className="text-sm font-black uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-4">
         History
       </h3>
-      {failed && <p className="text-sm text-neutral-400">Could not load history.</p>}
+      {failed && !rows && <p className="text-sm text-neutral-400">Could not load history.</p>}
       {rows && (
         <>
           <div className="flex flex-wrap gap-x-6 gap-y-2 mb-4 text-sm text-neutral-500 dark:text-neutral-400">
