@@ -55,6 +55,19 @@ export default function Tasks() {
     setParams(next, { replace: !taskId });
   };
 
+  const [search, setSearch] = useState("");
+  const searchBox = useRef(null);
+  useEffect(() => {
+    const onKey = (e) => {
+      // code, not key: also works on an Arabic keyboard layout
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.code !== "KeyK" || !searchBox.current) return;
+      e.preventDefault();
+      searchBox.current.select();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const project = projects.find((p) => String(p.id) === id);
   const canManage = user.role === "admin" || user.role === "manager";
 
@@ -137,10 +150,19 @@ export default function Tasks() {
         ? from ? new Date(`${from}T00:00`).getTime() : 0
         : Date.now() - created * 864e5;
   const until = created === "custom" && to ? new Date(`${to}T23:59:59.999`).getTime() : Infinity;
+  // Every word must appear somewhere in the title, description or tags.
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const matches = (t) => {
+    const text = [t.title, t.description, ...(t.tags ?? []).map((g) => g.name)].join(" ").toLowerCase();
+    return words.every((w) => text.includes(w));
+  };
+  // A search covers everyone's tasks, unless a person was picked on purpose ("my tasks" is only the default).
+  const person = words.length ? params.get("assignee") : assignee;
   const visible = (t) => {
     const at = new Date(t.created_at).getTime();
-    return (!assignee || (assignee === "-" ? !t.assignee : t.assignee === assignee)) && at >= since && at <= until;
+    return (!person || (person === "-" ? !t.assignee : t.assignee === person)) && at >= since && at <= until && matches(t);
   };
+  const foundArchived = archived.filter(matches);
 
   const field =
     "px-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900 dark:text-white text-sm flex-1 sm:flex-none";
@@ -272,7 +294,7 @@ export default function Tasks() {
           </div>
         )}
         <button onClick={() => setShowArchived((v) => !v)} className={small}>
-          {showArchived ? "Hide archived" : `Archived (${archived.length})`}
+          {showArchived ? "Hide archived" : `Archived (${foundArchived.length})`}
         </button>
         {filtered && (
           <button onClick={() => setParams({ view }, { replace: true })} className={small}>
@@ -281,6 +303,24 @@ export default function Tasks() {
         )}
           </>
         )}
+        <label className="relative flex flex-1 sm:flex-none sm:w-64">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z" />
+          </svg>
+          <input
+            ref={searchBox}
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setSearch("")}
+            placeholder="Search tasks (Ctrl+K)"
+            aria-label="Search tasks"
+            className={`${field} h-10 pl-9 w-full focus:outline-none focus:border-accent`}
+          />
+        </label>
         <button
           onClick={() => setShowFilters((v) => !v)}
           aria-expanded={showFilters}
@@ -319,12 +359,17 @@ export default function Tasks() {
       {loading ? (
         <p className="text-neutral-500">Loading...</p>
       ) : (
+        <>
+        {words.length > 0 && !tasks.some(visible) && (
+          <p role="status" className="mb-4 text-sm text-neutral-500">No tasks match &ldquo;{search.trim()}&rdquo;.</p>
+        )}
         <KanbanBoard
           tasks={tasks}
           visible={visible}
           onTasksChange={setTasks}
           onOpen={setOpenTask}
         />
+        </>
       )}
 
       {showArchived && (
@@ -332,8 +377,8 @@ export default function Tasks() {
           <h3 className="text-sm font-black uppercase tracking-wider text-neutral-500 mb-4">
             Archived tasks
           </h3>
-          {archived.length === 0 && <p className="text-sm text-neutral-400">Nothing archived.</p>}
-          {archived.map((t) => (
+          {foundArchived.length === 0 && <p className="text-sm text-neutral-400">{words.length ? "No archived tasks match." : "Nothing archived."}</p>}
+          {foundArchived.map((t) => (
             <div
               key={t.id}
               className="flex items-center justify-between py-2 border-b last:border-0 border-neutral-100 dark:border-neutral-700"
