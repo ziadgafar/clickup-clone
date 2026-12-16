@@ -84,9 +84,6 @@ export default function TaskHistory({ taskId, users }) {
 
   return (
     <div>
-      <h3 className="text-sm font-black uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-4">
-        History
-      </h3>
       {failed && !rows && <p className="text-sm text-neutral-400">Could not load history.</p>}
       {rows && (
         <>
@@ -96,7 +93,7 @@ export default function TaskHistory({ taskId, users }) {
               <span className="inline-flex items-center gap-2">Assigned by <Person name={lastAssign.actor_name ?? "Unknown"} pictures={pictures} /></span>
             )}
           </div>
-          <ol className="max-h-80 overflow-y-auto">
+          <ol>
             {rows.map((r) => (
               <li key={r.id} className="group relative flex gap-3 pb-4 last:pb-0">
                 <span aria-hidden="true" className="absolute left-3.5 top-7 bottom-0 w-px bg-neutral-200 dark:bg-neutral-700 group-last:hidden" />

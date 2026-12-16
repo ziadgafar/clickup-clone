@@ -28,6 +28,7 @@ export default function TaskDetailModal({
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [tab, setTab] = useState("comments");
   const [form, setForm] = useState(() => toForm(task));
   const [before, setBefore] = useState(form); // what the form showed when editing started
 
@@ -137,6 +138,13 @@ export default function TaskDetailModal({
       alert(err.message || "Failed to delete task.");
     }
   };
+
+  const steps = task.checklist ?? [];
+  const TABS = [
+    ["comments", "Comments", comments.length || ""],
+    ["checklist", "Checklist", steps.length ? `${steps.filter((s) => s.done).length}/${steps.length}` : ""],
+    ["history", "History", ""],
+  ];
 
   const PRIORITY_COLORS = {
     low: "bg-green-100 text-green-700",
@@ -392,15 +400,34 @@ export default function TaskDetailModal({
             </div>
           )}
 
-          <TaskChecklist taskId={task.id} />
-
           <TaskImages taskId={task.id} />
 
-          {/* Comments */}
-          <div>
-            <h3 className="text-sm font-black uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-4">
-              Comments ({comments.length})
-            </h3>
+          <div className="flex gap-6 border-b border-neutral-200 dark:border-neutral-700">
+            {TABS.map(([key, label, count]) => (
+              <button
+                key={key}
+                onClick={() => setTab(key)}
+                aria-pressed={tab === key}
+                className={`flex items-center gap-2 pb-3 -mb-px text-sm border-b-2 cursor-pointer transition-colors ${
+                  tab === key
+                    ? "border-accent text-accent font-semibold"
+                    : "border-transparent text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
+                }`}
+              >
+                {label}
+                {count && (
+                  <span className="px-1.5 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-neutral-700 text-neutral-600 dark:text-neutral-300">
+                    {count}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Tabs are hidden, not unmounted, so a half-typed comment or step survives switching.
+              The min height keeps the window from jumping between short tabs. */}
+          <div className="min-h-56">
+          <div hidden={tab !== "comments"}>
 
             <div className="flex flex-col gap-3 mb-4">
               {comments.length === 0 && (
@@ -455,7 +482,13 @@ export default function TaskDetailModal({
             </div>
           </div>
 
-          <TaskHistory taskId={task.id} users={users} />
+          <div hidden={tab !== "checklist"}>
+            <TaskChecklist taskId={task.id} />
+          </div>
+          <div hidden={tab !== "history"}>
+            <TaskHistory taskId={task.id} users={users} />
+          </div>
+          </div>
         </div>
       </div>
     </div>

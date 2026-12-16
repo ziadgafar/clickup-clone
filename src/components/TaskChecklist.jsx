@@ -45,9 +45,6 @@ export default function TaskChecklist({ taskId }) {
 
   return (
     <div>
-      <h3 className="text-sm font-black uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-3">
-        Checklist {items.length > 0 && `(${done}/${items.length})`}
-      </h3>
       {items.length > 0 && (
         <>
           <div className="h-1.5 mb-3 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden" aria-hidden="true">
