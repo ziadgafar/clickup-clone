@@ -234,6 +234,7 @@ const handlers = {
         .from("tasks")
         .select(`${TASK_COLS}, comments(content, created_at, author:profiles(name)), checklist:checklist_items(id, text, done), history:task_history(actor_name, field, old_value, new_value, created_at)`)
         .eq("id", a.task_id)
+        .order("created_at", { referencedTable: "history" })
         .order("id", { referencedTable: "history" })
         .order("id", { referencedTable: "checklist" })
         .single(),

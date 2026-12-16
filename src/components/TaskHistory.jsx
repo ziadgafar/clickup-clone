@@ -60,7 +60,7 @@ export default function TaskHistory({ taskId, users }) {
 
   const load = useCallback(
     () =>
-      q(supabase.from("task_history").select("*").eq("task_id", taskId).order("id", { ascending: false }))
+      q(supabase.from("task_history").select("*").eq("task_id", taskId).order("created_at", { ascending: false }).order("id", { ascending: false }))
         .then((r) => {
           setRows(r);
           setFailed(false);
