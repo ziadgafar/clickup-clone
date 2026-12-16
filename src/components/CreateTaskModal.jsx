@@ -15,6 +15,7 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
     status: "todo",
     priority: "medium",
     assigned_to: "",
+    created_by: loggedInUser.id, // only an admin can pick someone else; the database enforces it
     tags: [],
     skills: "",
   });
@@ -55,7 +56,6 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
             ...fields,
             assigned_to: form.assigned_to || null,
             skills: toSkills(form.skills),
-            created_by: loggedInUser.id,
           })
           .select()
           .single(),
@@ -166,6 +166,23 @@ export default function CreateTaskModal({ onClose, onCreated, projectId, project
               ))}
             </select>
           </div>
+          {loggedInUser.role === "admin" && (
+            <div className="flex flex-col">
+              <p className="text-neutral-400 text-xs pb-0.5">Created by</p>
+              <select
+                name="created_by"
+                value={form.created_by}
+                onChange={handleChange}
+                className="px-4 py-3 rounded-lg border border-neutral-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 dark:text-white focus:outline-none"
+              >
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex flex-col">
             <p className="text-neutral-400 text-xs pb-0.5">Tags</p>
             <div className="flex flex-wrap gap-2">

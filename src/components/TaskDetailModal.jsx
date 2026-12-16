@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { supabase, q, setTaskTags, toSkills, removeTaskImages } from "../supabase";
 import { useAuth } from "../context/AuthContext";
 import TaskImages from "./TaskImages";
+import TaskHistory from "./TaskHistory";
 
 export default function TaskDetailModal({
   task,
@@ -20,6 +21,7 @@ export default function TaskDetailModal({
     status: task.status,
     priority: task.priority,
     assigned_to: task.assigned_to || "",
+    created_by: task.created_by || "",
     tags: task.tags?.map((t) => t.id) || [],
     skills: (task.skills ?? []).join(", "),
   });
@@ -65,7 +67,7 @@ export default function TaskDetailModal({
 
   const handleSave = async () => {
     try {
-      const { tags, ...fields } = form;
+      const { tags, created_by, ...fields } = form;
       await q(
         supabase
           .from("tasks")
@@ -73,6 +75,7 @@ export default function TaskDetailModal({
             ...fields,
             assigned_to: form.assigned_to || null,
             skills: toSkills(form.skills),
+            ...(user.role === "admin" && created_by && { created_by }),
           })
           .eq("id", task.id),
       );
@@ -312,6 +315,24 @@ export default function TaskDetailModal({
                     ))}
                   </select>
                 </div>
+                {user.role === "admin" && (
+                  <div className="flex flex-col">
+                    <p className="text-neutral-400 text-xs pb-0.5">Created by</p>
+                    <select
+                      name="created_by"
+                      value={form.created_by}
+                      onChange={handleChange}
+                      className="px-3 py-3 rounded-lg border border-neutral-200 dark:border-neutral-600 bg-white dark:bg-neutral-800 dark:text-white focus:outline-none"
+                    >
+                      {!task.created_by && <option value="">Unknown</option>}
+                      {users.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col">
@@ -424,6 +445,8 @@ export default function TaskDetailModal({
               </button>
             </div>
           </div>
+
+          <TaskHistory taskId={task.id} />
         </div>
       </div>
     </div>

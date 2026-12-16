@@ -53,7 +53,7 @@ const TOOLS = [
   },
   {
     name: "get_task",
-    description: "Get one task with its comments and its attached images (screenshots, mockups) as image content.",
+    description: "Get one task with its comments, its history (who created, assigned, moved and edited it) and its attached images (screenshots, mockups) as image content.",
     inputSchema: { type: "object", properties: { task_id: { type: "integer" } }, required: ["task_id"] },
   },
   {
@@ -214,8 +214,9 @@ const handlers = {
     const task = await q(
       db
         .from("tasks")
-        .select(`${TASK_COLS}, comments(content, created_at, author:profiles(name))`)
+        .select(`${TASK_COLS}, comments(content, created_at, author:profiles(name)), history:task_history(actor_name, field, old_value, new_value, created_at)`)
         .eq("id", a.task_id)
+        .order("id", { referencedTable: "history" })
         .single(),
     );
     const files = (await q(db.storage.from(BUCKET).list(`${a.task_id}`, { sortBy: { column: "name", order: "asc" } }))).filter((f) => !f.name.startsWith("."));
@@ -359,9 +360,12 @@ export default async function handler(req, res) {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY)
     return res.status(500).json({ error: "Server misconfigured: SUPABASE_SERVICE_ROLE_KEY not set in Vercel." });
 
-  const db = createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false },
-  });
+  const connect = (headers = {}) =>
+    createClient(process.env.VITE_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+      global: { headers },
+    });
+  let db = connect();
   const hash = createHash("sha256").update(token).digest("hex");
   const { data: row } = await db
     .from("api_tokens")
@@ -370,6 +374,7 @@ export default async function handler(req, res) {
     .maybeSingle();
   if (!row) return res.status(401).json({ error: "Invalid token. Generate a new one at /connect." });
   if (!row.profiles?.approved) return res.status(403).json({ error: "Account not approved by an admin." });
+  db = connect({ "x-actor-id": row.user_id }); // task_history credits changes to this person
 
   const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
   if (Array.isArray(body)) {

@@ -10,7 +10,7 @@ React 19 · Vite · Tailwind 4 · React Router · @dnd-kit · Supabase (`@supaba
 
 ### 1. Supabase
 
-1. Create a project, open the **SQL Editor**, and run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/002_claude_access.sql`](supabase/002_claude_access.sql), then [`supabase/003_archive_no_dates.sql`](supabase/003_archive_no_dates.sql), then [`supabase/004_admin_approval.sql`](supabase/004_admin_approval.sql), then [`supabase/005_delete_member_keeps_work.sql`](supabase/005_delete_member_keeps_work.sql), then [`supabase/006_task_skills.sql`](supabase/006_task_skills.sql), then [`supabase/007_task_images.sql`](supabase/007_task_images.sql), then [`supabase/008_custom_icons.sql`](supabase/008_custom_icons.sql), then [`supabase/009_databases.sql`](supabase/009_databases.sql).
+1. Create a project, open the **SQL Editor**, and run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/002_claude_access.sql`](supabase/002_claude_access.sql), then [`supabase/003_archive_no_dates.sql`](supabase/003_archive_no_dates.sql), then [`supabase/004_admin_approval.sql`](supabase/004_admin_approval.sql), then [`supabase/005_delete_member_keeps_work.sql`](supabase/005_delete_member_keeps_work.sql), then [`supabase/006_task_skills.sql`](supabase/006_task_skills.sql), then [`supabase/007_task_images.sql`](supabase/007_task_images.sql), then [`supabase/008_custom_icons.sql`](supabase/008_custom_icons.sql), then [`supabase/009_databases.sql`](supabase/009_databases.sql), then [`supabase/010_task_history.sql`](supabase/010_task_history.sql).
 2. Under **Authentication → Providers → Email**, you may want to turn off "Confirm email" for a 4-person team.
 3. New sign-ups wait on a "Waiting for approval" screen until an admin clicks **Approve** on the Team page. Until then the database gives them no access.
 4. Make yourself admin:
@@ -51,6 +51,10 @@ Admin can only be granted via SQL.
 Each person opens **Connect Claude** in the app, generates a personal token, and pastes the command shown into Claude Code, or the URL into claude.ai / the Claude app as a custom connector. Their Claude can then list projects, team members and tags; list, create and update tasks; comment; and create projects. It acts as that user. It cannot delete anything.
 
 The server is [`api/mcp.js`](api/mcp.js): stateless MCP over HTTP with JSON-RPC, token checked against a SHA-256 hash in `api_tokens`. Offline check: `node scripts/mcp.check.js`.
+
+## Task history
+
+Every task records who created, assigned, moved and edited it (`task_history`, written only by a database trigger). Only an admin can credit a task to someone else as its creator, and the history shows that they did. Check, needs the local `devdb` container: `bash scripts/history.check.sh`.
 
 ## Databases
 
