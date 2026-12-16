@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { supabase, q, setTaskTags, toSkills, removeTaskImages } from "../supabase";
 import { useAuth } from "../context/AuthContext";
 import TaskImages from "./TaskImages";
-import TaskChecklist from "./TaskChecklist";
 import { useLive } from "../live";
 import TaskHistory from "./TaskHistory";
 
@@ -139,10 +138,8 @@ export default function TaskDetailModal({
     }
   };
 
-  const steps = task.checklist ?? [];
   const TABS = [
     ["comments", "Comments", comments.length || ""],
-    ["checklist", "Checklist", steps.length ? `${steps.filter((s) => s.done).length}/${steps.length}` : ""],
     ["history", "History", ""],
   ];
 
@@ -424,9 +421,7 @@ export default function TaskDetailModal({
             ))}
           </div>
 
-          {/* Tabs are hidden, not unmounted, so a half-typed comment or step survives switching.
-              The min height keeps the window from jumping between short tabs. */}
-          <div className="min-h-56">
+          {/* Tabs are hidden, not unmounted, so a half-typed comment survives switching. */}
           <div hidden={tab !== "comments"}>
 
             <div className="flex flex-col gap-3 mb-4">
@@ -482,12 +477,8 @@ export default function TaskDetailModal({
             </div>
           </div>
 
-          <div hidden={tab !== "checklist"}>
-            <TaskChecklist taskId={task.id} />
-          </div>
           <div hidden={tab !== "history"}>
             <TaskHistory taskId={task.id} users={users} />
-          </div>
           </div>
         </div>
       </div>

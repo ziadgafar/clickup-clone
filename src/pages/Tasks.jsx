@@ -29,7 +29,6 @@ export default function Tasks() {
   const [loading, setLoading] = useState(true);
   const [modal, setModal] = useState(null); // "task" | "edit"
   const [showArchived, setShowArchived] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
 
   // filters live in the URL so they survive switching projects and can be linked to
   const [params, setParams] = useSearchParams();
@@ -38,7 +37,6 @@ export default function Tasks() {
   const from = params.get("from") || "";
   const to = params.get("to") || "";
   const view = params.get("view") || "board";
-  const filtered = assignee !== user.name || !!created;
   const setParam = (key) => (e) => {
     const next = new URLSearchParams(params);
     next.set(key, e.target?.value ?? e);
@@ -82,7 +80,7 @@ export default function Tasks() {
       let query = supabase
         .from("tasks")
         .select(
-          "*, assignee:profiles!tasks_assigned_to_fkey(name, profile_picture), tags(id, name), checklist:checklist_items(done), project:projects(name)",
+          "*, assignee:profiles!tasks_assigned_to_fkey(name, profile_picture), tags(id, name), project:projects(name)",
         )
         .order("id");
       if (id) query = query.eq("project_id", id);
@@ -115,7 +113,7 @@ export default function Tasks() {
   useEffect(() => {
     fetchTasks();
   }, [id]);
-  useLive(["tasks", "task_tags", "checklist_items"], fetchTasks);
+  useLive(["tasks", "task_tags"], fetchTasks);
 
   const changeIcon = async (e) => {
     const [file] = imagesOnly(e.target.files);
@@ -169,20 +167,14 @@ export default function Tasks() {
     "px-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900 dark:text-white text-sm flex-1 sm:flex-none";
   const iconBtn =
     "p-1.5 rounded-md text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer";
-  const toggle = (on) =>
-    `relative flex items-center justify-center w-10 h-10 rounded-lg text-sm border cursor-pointer transition-colors ${
-      on
-        ? "border-accent text-accent"
-        : "border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-    }`;
   const small =
     "text-xs font-bold text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer";
 
   return (
     <div>
       <div className="mb-5">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1 basis-72">
           <div className="flex items-center gap-1.5">
             <span className="hidden sm:inline text-2xl font-medium text-neutral-400 dark:text-neutral-500">Projects /</span>
             {project && (
@@ -229,6 +221,83 @@ export default function Tasks() {
             )}
           </div>
         </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {view === "board" && (
+          <>
+        <AssigneePicker
+          value={assignee}
+          onChange={setParam("assignee")}
+          people={people.map((p) => p.name)}
+          pictures={Object.fromEntries(people.map((p) => [p.name, p.profile_picture]))}
+          me={user.name}
+          className="flex-1 sm:flex-none sm:w-44"
+        />
+        <label className="relative flex flex-1 sm:flex-none sm:w-44">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none z-10"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+        <select value={created} onChange={setParam("created")} aria-label="Created" className={`${field} h-10 pl-9 w-full`}>
+          <option value="">Any time</option>
+          <option value="today">Created today</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="custom">Custom range…</option>
+        </select>
+        </label>
+        {created === "custom" && (
+          <div className="flex items-center gap-2">
+            <input type="date" value={from} max={to || undefined} onChange={setParam("from")} aria-label="From" className={`${field} h-10 dark:[color-scheme:dark]`} />
+            <span className="text-neutral-400 text-sm">to</span>
+            <input type="date" value={to} min={from || undefined} onChange={setParam("to")} aria-label="To" className={`${field} h-10 dark:[color-scheme:dark]`} />
+          </div>
+        )}
+        <label className="relative flex w-full sm:w-48">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z" />
+          </svg>
+          <input
+            ref={searchBox}
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && setSearch("")}
+            placeholder="Search (Ctrl+K)"
+            aria-label="Search tasks"
+            className={`${field} h-10 pl-9 w-full focus:outline-none focus:border-accent`}
+          />
+        </label>
+        <button
+          onClick={() => setShowArchived((v) => !v)}
+          aria-expanded={showArchived}
+          aria-label={`Archived tasks (${foundArchived.length})`}
+          title={`Archived tasks (${foundArchived.length})`}
+          className={`flex items-center justify-center w-10 h-10 rounded-lg border cursor-pointer transition-colors ${
+            showArchived
+              ? "border-accent text-accent"
+              : "border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+          </svg>
+        </button>
+          </>
+        )}
+        <button
+          onClick={() => setModal("task")}
+          className="px-4 h-10 text-sm bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
+        >
+          + Create Task
+        </button>
+      </div>
       </div>
       </div>
 
@@ -250,104 +319,6 @@ export default function Tasks() {
           </button>
         ))}
 
-        {/* Filters: collapsed behind a button at the right end of the tab row (board only). */}
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-3 pb-2">
-        {view === "board" && (
-          <>
-        {showFilters && (
-          <>
-        <AssigneePicker
-          value={assignee}
-          onChange={setParam("assignee")}
-          people={people.map((p) => p.name)}
-          pictures={Object.fromEntries(people.map((p) => [p.name, p.profile_picture]))}
-          me={user.name}
-          className="flex-1 sm:flex-none sm:w-52"
-        />
-        <label className="relative flex flex-1 sm:flex-none sm:w-52">
-          <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none z-10"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-        <select value={created} onChange={setParam("created")} aria-label="Created" className={`${field} h-10 pl-9 w-full`}>
-          <option value="">Created any time</option>
-          <option value="today">Created today</option>
-          <option value="7">Last 7 days</option>
-          <option value="30">Last 30 days</option>
-          <option value="90">Last 90 days</option>
-          <option value="custom">Custom range…</option>
-        </select>
-        </label>
-        {created === "custom" && (
-          <div className="flex items-center gap-2">
-            <input type="date" value={from} max={to || undefined} onChange={setParam("from")} aria-label="From" className={`${field} h-10 dark:[color-scheme:dark]`} />
-            <span className="text-neutral-400 text-sm">to</span>
-            <input type="date" value={to} min={from || undefined} onChange={setParam("to")} aria-label="To" className={`${field} h-10 dark:[color-scheme:dark]`} />
-          </div>
-        )}
-        {filtered && (
-          <button onClick={() => setParams({ view }, { replace: true })} className={small}>
-            Reset
-          </button>
-        )}
-          </>
-        )}
-        <label className="relative flex flex-1 sm:flex-none sm:w-64">
-          <svg
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400 pointer-events-none"
-            viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.2-5.2m0 0A7.5 7.5 0 1 0 5.2 5.2a7.5 7.5 0 0 0 10.6 10.6Z" />
-          </svg>
-          <input
-            ref={searchBox}
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Escape" && setSearch("")}
-            placeholder="Search tasks (Ctrl+K)"
-            aria-label="Search tasks"
-            className={`${field} h-10 pl-9 w-full focus:outline-none focus:border-accent`}
-          />
-        </label>
-        <button
-          onClick={() => setShowFilters((v) => !v)}
-          aria-expanded={showFilters}
-          aria-label="Filter"
-          title="Filter"
-          className={toggle(showFilters)}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
-          </svg>
-          {/* dot = a filter other than the default (my tasks, any time) is on while collapsed */}
-          {filtered && !showFilters && (
-            <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-accent" />
-          )}
-        </button>
-        <button
-          onClick={() => setShowArchived((v) => !v)}
-          aria-expanded={showArchived}
-          aria-label={`Archived tasks (${foundArchived.length})`}
-          title={`Archived tasks (${foundArchived.length})`}
-          className={toggle(showArchived)}
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
-          </svg>
-        </button>
-          </>
-        )}
-        <button
-          onClick={() => setModal("task")}
-          className="px-4 h-10 text-sm bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
-        >
-          + Create Task
-        </button>
-      </div>
       </div>
 
       {view === "overview" ? (

@@ -50,15 +50,6 @@ function TaskCard({ task, onClick }) {
           </svg>
           {new Date(task.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
         </span>
-        {task.checklist?.length > 0 && (
-          <span title="Checklist" className="flex items-center gap-1 text-xs text-neutral-400">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="3" />
-              <path d="m8 12 3 3 5-6" />
-            </svg>
-            {task.checklist.filter((i) => i.done).length}/{task.checklist.length}
-          </span>
-        )}
         {task.assignee && (
           <span className="ml-auto">
             <Avatar name={task.assignee} src={task.assignee_picture} />

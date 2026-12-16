@@ -48,7 +48,7 @@ Admin can only be granted via SQL.
 
 ## Claude access (MCP)
 
-Each person opens **Connect Claude** in the app, generates a personal token, and pastes the command shown into Claude Code, or the URL into claude.ai / the Claude app as a custom connector. Their Claude can then list projects, team members and tags; list, create and update tasks; add and tick checklist steps; comment; and create projects. It acts as that user. It cannot delete anything.
+Each person opens **Connect Claude** in the app, generates a personal token, and pastes the command shown into Claude Code, or the URL into claude.ai / the Claude app as a custom connector. Their Claude can then list projects, team members and tags; list, create and update tasks; comment; and create projects. It acts as that user. It cannot delete anything.
 
 The server is [`api/mcp.js`](api/mcp.js): stateless MCP over HTTP with JSON-RPC, token checked against a SHA-256 hash in `api_tokens`. Offline check: `node scripts/mcp.check.js`.
 
