@@ -7,7 +7,6 @@ import KanbanBoard from "../components/KanbanBoard";
 import AssigneePicker from "../components/AssigneePicker";
 import TaskDetailModal from "../components/TaskDetailModal";
 import CreateTaskModal from "../components/CreateTaskModal";
-import CreateProjectModal from "../components/CreateProjectModal";
 import EditProjectModal from "../components/EditProjectModal";
 import Skills from "./Skills";
 import ProjectIcon from "../components/ProjectIcon";
@@ -28,7 +27,7 @@ export default function Tasks() {
   const [tasks, setTasks] = useState([]);
   const [archived, setArchived] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [modal, setModal] = useState(null); // "task" | "project" | "edit"
+  const [modal, setModal] = useState(null); // "task" | "edit"
   const [showArchived, setShowArchived] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -106,9 +105,11 @@ export default function Tasks() {
 
   useEffect(() => {
     fetchProjects();
+    window.addEventListener("projects-changed", fetchProjects); // created from the sidebar
     q(supabase.from("profiles").select("name, profile_picture").eq("approved", true).order("name"))
       .then(setPeople)
       .catch(() => {});
+    return () => window.removeEventListener("projects-changed", fetchProjects);
   }, []);
 
   useEffect(() => {
@@ -166,10 +167,14 @@ export default function Tasks() {
 
   const field =
     "px-3 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-white dark:bg-neutral-900 dark:text-white text-sm flex-1 sm:flex-none";
-  const ghost =
-    "px-4 h-10 text-sm border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-200 font-semibold rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-all cursor-pointer";
   const iconBtn =
     "p-1.5 rounded-md text-neutral-400 hover:text-black dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer";
+  const toggle = (on) =>
+    `relative flex items-center justify-center w-10 h-10 rounded-lg text-sm border cursor-pointer transition-colors ${
+      on
+        ? "border-accent text-accent"
+        : "border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+    }`;
   const small =
     "text-xs font-bold text-neutral-500 hover:text-black dark:hover:text-white cursor-pointer";
 
@@ -224,17 +229,6 @@ export default function Tasks() {
             )}
           </div>
         </div>
-        <div className="flex shrink-0 gap-2">
-          <button onClick={() => setModal("project")} className={ghost}>
-            + New Project
-          </button>
-          <button
-            onClick={() => setModal("task")}
-            className="px-4 h-10 text-sm bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
-          >
-            + Create Task
-          </button>
-        </div>
       </div>
       </div>
 
@@ -257,8 +251,9 @@ export default function Tasks() {
         ))}
 
         {/* Filters: collapsed behind a button at the right end of the tab row (board only). */}
-        {view === "board" && (
       <div className="ml-auto flex flex-wrap items-center justify-end gap-3 pb-2">
+        {view === "board" && (
+          <>
         {showFilters && (
           <>
         <AssigneePicker
@@ -293,9 +288,6 @@ export default function Tasks() {
             <input type="date" value={to} min={from || undefined} onChange={setParam("to")} aria-label="To" className={`${field} h-10 dark:[color-scheme:dark]`} />
           </div>
         )}
-        <button onClick={() => setShowArchived((v) => !v)} className={small}>
-          {showArchived ? "Hide archived" : `Archived (${foundArchived.length})`}
-        </button>
         {filtered && (
           <button onClick={() => setParams({ view }, { replace: true })} className={small}>
             Reset
@@ -326,11 +318,7 @@ export default function Tasks() {
           aria-expanded={showFilters}
           aria-label="Filter"
           title="Filter"
-          className={`relative flex items-center justify-center w-10 h-10 rounded-lg text-sm border cursor-pointer transition-colors ${
-            showFilters
-              ? "border-accent text-accent"
-              : "border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
-          }`}
+          className={toggle(showFilters)}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
@@ -340,8 +328,26 @@ export default function Tasks() {
             <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-accent" />
           )}
         </button>
-      </div>
+        <button
+          onClick={() => setShowArchived((v) => !v)}
+          aria-expanded={showArchived}
+          aria-label={`Archived tasks (${foundArchived.length})`}
+          title={`Archived tasks (${foundArchived.length})`}
+          className={toggle(showArchived)}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} className="size-4" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+          </svg>
+        </button>
+          </>
         )}
+        <button
+          onClick={() => setModal("task")}
+          className="px-4 h-10 text-sm bg-accent text-white font-bold rounded-lg hover:brightness-95 transition-all cursor-pointer"
+        >
+          + Create Task
+        </button>
+      </div>
       </div>
 
       {view === "overview" ? (
@@ -431,15 +437,6 @@ export default function Tasks() {
           onCreated={fetchTasks}
           projectId={id}
           projects={projects}
-        />
-      )}
-      {modal === "project" && (
-        <CreateProjectModal
-          onClose={() => setModal(null)}
-          onCreated={async (p) => {
-            await fetchProjects();
-            navigate(`/projects/${p.id}?${params}`);
-          }}
         />
       )}
       {modal === "edit" && project && (

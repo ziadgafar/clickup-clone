@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate, useParams } from "react-router-dom";
 import { supabase, q, uploadIcon, imagesOnly } from "../supabase";
 import Avatar from "./Avatar";
 import ProjectIcon from "./ProjectIcon";
+import CreateProjectModal from "./CreateProjectModal";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 
@@ -57,6 +58,7 @@ export default function Navbar({ collapsed: c = false, onToggle }) {
   const { id } = useParams();
   const [projects, setProjects] = useState([]);
   const [team, setTeam] = useState([]);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (!user?.approved) return;
@@ -109,6 +111,7 @@ export default function Navbar({ collapsed: c = false, onToggle }) {
 
   // Mobile: top bar with a scrolling link strip. md+: fixed left sidebar, collapsible to icons.
   return (
+    <>
     <aside className={`group/side flex flex-col gap-3 p-3 bg-neutral-100 dark:bg-neutral-950 md:fixed md:inset-y-0 md:left-0 md:gap-6 ${c ? "md:w-16 md:px-2 md:py-4" : "md:w-60 md:p-4"}`}>
       <div className={`flex items-center justify-between md:pt-2 ${c ? "md:flex-col md:gap-3" : "md:px-2"}`}>
         <Logo collapsed={c} />
@@ -168,6 +171,14 @@ export default function Navbar({ collapsed: c = false, onToggle }) {
                 ))}
               </div>
             )}
+            <button
+              onClick={() => setCreating(true)}
+              title="New project"
+              aria-label="New project"
+              className={`flex items-center justify-center gap-2 shrink-0 px-3 py-2 text-sm rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white hover:border-neutral-400 dark:hover:border-neutral-500 transition-colors cursor-pointer ${c ? "md:px-2" : "md:ml-5 md:mb-1"}`}
+            >
+              <Icon d="M12 5v14m-7-7h14" className="size-4" /><span className={hideIfC}>New project</span>
+            </button>
             {user.role === "admin" && (
               <NavLink to="/users" title="Team" className={item(c)}><Icon d={ICONS.team} /><span className={hideIfC}>Team</span></NavLink>
             )}
@@ -213,5 +224,16 @@ export default function Navbar({ collapsed: c = false, onToggle }) {
         </button>
       </div>
     </aside>
+    {/* Outside the sidebar, which is its own layer and would put the window under the page. */}
+    {creating && (
+      <CreateProjectModal
+        onClose={() => setCreating(false)}
+        onCreated={(p) => {
+          window.dispatchEvent(new Event("projects-changed"));
+          navigate(`/projects/${p.id}`);
+        }}
+      />
+    )}
+    </>
   );
 }
